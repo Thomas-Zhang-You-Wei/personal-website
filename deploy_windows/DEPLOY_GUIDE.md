@@ -36,7 +36,7 @@ personal-website/
 
 ## Step 3：Windows 電腦安裝環境
 
-1. 安裝 **Python 3.9+**
+1. 安裝 **Python 3.11+**
    - 下載：https://www.python.org/downloads/
    - 安裝時勾選 **"Add Python to PATH"**
 

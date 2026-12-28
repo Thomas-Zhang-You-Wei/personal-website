@@ -8,7 +8,7 @@ echo.
 :: Check Python
 python --version >nul 2>&1
 if errorlevel 1 (
-    echo [ERROR] Python not found. Please install Python 3.9+ from https://python.org
+    echo [ERROR] Python not found. Please install Python 3.11+ from https://python.org
     pause
     exit /b 1
 )

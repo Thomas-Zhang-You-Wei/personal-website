@@ -2,169 +2,22 @@ import { useState, useEffect, useRef } from 'react'
 import { Circuitry, Flask, Network, Handshake, Trophy, Broadcast, Dna, Rocket, Robot, FolderOpen, X, SignIn, UserPlus, SignOut, ChatText } from '@phosphor-icons/react'
 import profilePhoto from './assets/profile.jpg'
 import runspaceImg from './assets/runspace.jpg'
+import { T } from './content.jsx'
 
-/* ── Translations ──────────────────────────────────────────────── */
-const T = {
-  en: {
-    tabs: ['About', 'Projects', 'Achievements', 'Experiments', 'Guestbook'],
-    hero: {
-      subtitle: "Master's Student · Researcher",
-      institution: 'Dept. of Electrical Engineering, National Taiwan University',
-    },
-    about: {
-      sectionSkills: 'Skills',
-      sectionInterests: 'Interests',
-      bio: [
-        <>I am a first-year master's student in the Department of Electrical Engineering at National Taiwan University. My research focuses on <b>ratchetless satellite handover</b>, simulated using the <b>OpenAirInterface (OAI)</b> platform.</>,
-        <>I intern at <b>TWBIO</b>, where I configure the Pioreactor system and develop plug-in modules to optimise yeast cultivation for astaxanthin yield and production efficiency.</>,
-        <>I also work on the commercialisation of <b>space enzyme–protein scaffolding</b>, researching the enzymatic degradation of PET in space environments to produce feedstock for 3D printing.</>,
-      ],
-    },
-    skills: [
-      { label: 'Raspberry Pi Development',       desc: 'Embedded systems, IoT, and hardware prototyping' },
-      { label: 'Aseptic Microbial Techniques',   desc: 'Sterile handling and microbial cultivation protocols' },
-      { label: 'Remote Network Configuration',   desc: 'Network infrastructure setup and management' },
-      { label: 'Business Development',           desc: 'Partnership development and cross-domain collaboration' },
-    ],
-    interests: [
-      'Satellite Communication',
-      'Bio-manufacturing',
-      'Space Materials',
-      'AI in Science',
-    ],
-    projects: {
-      placeholder: 'Details coming soon…',
-      items: [
-        { title: 'Ratchetless Satellite Handover',  tag: 'Research',    desc: 'Simulating seamless satellite handover using the OpenAirInterface (OAI) platform.' },
-        { title: 'Pioreactor Plugin Development',   tag: 'Engineering', desc: 'Developing automation modules to optimise yeast cultivation and maximise astaxanthin yield.' },
-        { title: 'Space Enzyme–Protein Scaffold',   tag: 'BizDev',      desc: 'Commercialising enzymatic PET degradation in space environments for 3D-printing feedstock.' },
-      ],
-    },
-    achievements: {
-      rank:       '1st Place',
-      name:       'RunSpace Competition 2025',
-      division:   'Implementation & Enterprise Innovation Division',
-      team:       'Team',
-      teamName:   'Asta-sense',
-      champion:   'Champion',
-      placeholder:'More achievements coming soon…',
-    },
-    experiments: {
-      tag:        'Microgravity Simulation',
-      title:      'Dual-Axis Clinostat',
-      body: [
-        <>A <b>dual-axis clinostat</b> (3D clinostat) is a microgravity simulation device that rotates biological samples simultaneously around two perpendicular axes. By continuously randomising the orientation of the gravitational vector, it produces a time-averaged near-weightless environment — enabling researchers to study the effects of microgravity without leaving Earth.</>,
-        <>This technology is used in space biology, plant gravitropism studies, and the development of bioprocesses for future space missions. The dual-axis design provides more isotropic compensation than a single-axis clinostat, making it suitable for long-duration biological experiments.</>,
-      ],
-      placeholder: 'More experiments coming soon…',
-    },
-    guestbook: {
-      inputPlaceholder: 'Leave a message for Thomas…',
-      submit:      'Post',
-      loginPrompt: 'Please log in to leave a message.',
-      empty:       'No messages yet — be the first!',
-      deleteBtn:   'Delete',
-      charCount:   (n) => `${n} / 1000`,
-    },
-    auth: {
-      loginTitle:    'Login',
-      registerTitle: 'Register',
-      usernameLabel: 'Username',
-      passwordLabel: 'Password',
-      avatarLabel:   'Profile Picture',
-      optional:      'optional',
-      noAccount:     "Don't have an account?",
-      hasAccount:    'Already have an account?',
-      loading:       'Processing…',
-      logout:        'Logout',
-      loginBtn:      'Login',
-      registerBtn:   'Register',
-    },
-    footer: '"Fake it, until you make it."',
-    emailSubject: 'Hello Thomas',
-    emailBody: 'Hi Thomas,\n\n',
-  },
+// GitHub Pages only serves static files, so login and the guestbook are hidden there.
+// They stay on for `npm run dev` and `npm run build:server`, which have the backend.
+const HAS_BACKEND = import.meta.env.MODE !== 'production'
+const TAB_IDS = ['about', 'projects', 'achievements', 'experiments', ...(HAS_BACKEND ? ['guestbook'] : [])]
 
-  zh: {
-    tabs: ['關於我', '專案', '獲獎', '實驗', '留言板'],
-    hero: {
-      subtitle: '碩士研究生 · 研究人員',
-      institution: '國立臺灣大學電機工程學系研究所',
-    },
-    about: {
-      sectionSkills: '技能',
-      sectionInterests: '興趣',
-      bio: [
-        <>我目前就讀國立臺灣大學電機工程學系碩士班一年級，研究方向為<b>衛星ＮＴＮ免隨機換手（Rachless Handover）</b>，使用 <b>OpenAirInterface（OAI）</b>平台進行系統模擬。</>,
-        <>同時在 <b>TWBIO</b> 擔任實習生，負責 Pioreactor 生物反應器的系統配置與外掛模組開發，以優化酵母菌培養條件、提升蝦紅素產量與製程效率。</>,
-        <>此外，我也參與<b>太空酵素蛋白質支架</b>的商業化推進工作，研究在太空環境中以酵素降解 PET 材料，將其轉化為可供 3D 列印使用的原料。</>,
-      ],
-    },
-    skills: [
-      { label: 'Raspberry Pi 開發',   desc: '嵌入式系統、IoT 與硬體原型開發' },
-      { label: '無菌微生物操作',       desc: '無菌技術與微生物培養流程' },
-      { label: '遠端網路配置與管理',   desc: '網路基礎架構建置與維運' },
-      { label: '商業合作開發',         desc: '跨域夥伴關係建立與推進' },
-    ],
-    interests: [
-      '衛星通訊系統',
-      '生物製造自動化',
-      '太空材料研究',
-      'AI 科學應用',
-    ],
-    projects: {
-      placeholder: '詳細內容待補充…',
-      items: [
-        { title: '衛星NTN免隨機換手 Rachless Handover',      tag: '研究',    desc: '以 OpenAirInterface (OAI) 平台模擬衛星無縫換手機制。' },
-        { title: 'Pioreactor 開源專案實作', tag: '工程',    desc: '開發自動化模組，優化酵母菌培養條件，提升蝦紅素產量。' },
-        { title: '太空酵素蛋白質支架',  tag: '商業開發', desc: '研究在太空環境中以酵素降解 PET，推動相關材料的商業應用。' },
-      ],
-    },
-    achievements: {
-      rank:       '第一名',
-      name:       'RunSpace 競賽 2025',
-      division:   '實作與企業創新組',
-      team:       '團隊',
-      teamName:   'Asta-sense',
-      champion:   '冠軍',
-      placeholder:'更多獲獎紀錄持續更新…',
-    },
-    experiments: {
-      tag:        '微重力模擬',
-      title:      '雙軸迴轉儀',
-      body: [
-        <>雙軸迴轉儀（3D Clinostat）是一種微重力模擬裝置，透過同時繞兩個垂直軸旋轉生物樣本，持續隨機化重力向量的方向，在時間平均下製造近似無重力的環境，讓研究人員無需進行太空飛行，即可在地面研究微重力對生物體的影響。</>,
-        <>這項技術廣泛應用於太空生物學、植物向重力性研究，以及為未來太空任務設計的生物製程開發。相較於單軸設計，雙軸架構提供更完整的等向性補償，適合長時間生物實驗使用。</>,
-      ],
-      placeholder: '更多實驗內容持續更新…',
-    },
-    guestbook: {
-      inputPlaceholder: '留下你的訊息…',
-      submit:      '送出',
-      loginPrompt: '請先登入才能留言。',
-      empty:       '目前沒有留言，快來留下第一則！',
-      deleteBtn:   '刪除',
-      charCount:   (n) => `${n} / 1000`,
-    },
-    auth: {
-      loginTitle:    '登入',
-      registerTitle: '註冊',
-      usernameLabel: '帳號',
-      passwordLabel: '密碼',
-      avatarLabel:   '頭貼',
-      optional:      '選填',
-      noAccount:     '還沒有帳號？',
-      hasAccount:    '已有帳號？',
-      loading:       '處理中…',
-      logout:        '登出',
-      loginBtn:      '登入',
-      registerBtn:   '註冊',
-    },
-    footer: '"Fake it, until you make it."',
-    emailSubject: '您好，Thomas',
-    emailBody: 'Thomas 您好，\n\n',
-  },
+const tabFromHash = () => Math.max(0, TAB_IDS.indexOf(window.location.hash.slice(1)))
+const initialLang = () => {
+  try {
+    const saved = localStorage.getItem('lang')
+    if (saved === 'en' || saved === 'zh') return saved
+  } catch { /* storage unavailable */ }
+  return navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en'
 }
+
 
 /* ── Shared components ─────────────────────────────────────────── */
 const Rule = () => <div style={{ height: '1px', background: '#d6cfc4' }} />
@@ -249,7 +102,7 @@ function AuthModal({ mode, setMode, onClose, onSuccess, lang }) {
           <h2 className="text-base font-semibold text-[#1c1917]" style={{ fontFamily: 'var(--font-serif)' }}>
             {mode === 'login' ? t.loginTitle : t.registerTitle}
           </h2>
-          <button onClick={onClose} className="text-[#a8a29e] hover:text-[#1c1917] transition-colors p-1">
+          <button onClick={onClose} aria-label={t.close} className="text-[#78716c] hover:text-[#1c1917] transition-colors p-1">
             <X size={16} />
           </button>
         </div>
@@ -280,7 +133,7 @@ function AuthModal({ mode, setMode, onClose, onSuccess, lang }) {
           {mode === 'register' && (
             <div>
               <label className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#78716c] block mb-1.5">
-                {t.avatarLabel} <span className="normal-case tracking-normal text-[#a8a29e]">({t.optional})</span>
+                {t.avatarLabel} <span className="normal-case tracking-normal text-[#78716c]">({t.optional})</span>
               </label>
               <input
                 type="file" accept=".jpg,.jpeg,.png"
@@ -306,7 +159,7 @@ function AuthModal({ mode, setMode, onClose, onSuccess, lang }) {
           >
             {loading ? t.loading : (mode === 'login' ? t.loginTitle : t.registerTitle)}
           </button>
-          <p className="text-xs text-center text-[#a8a29e]">
+          <p className="text-xs text-center text-[#78716c]">
             {mode === 'login' ? t.noAccount : t.hasAccount}{' '}
             <button
               type="button"
@@ -346,7 +199,7 @@ function AboutTab({ lang }) {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-[#1c1917] mb-0.5">{label}</p>
-                  <p className="text-xs text-[#a8a29e] leading-relaxed">{desc}</p>
+                  <p className="text-xs text-[#78716c] leading-relaxed">{desc}</p>
                 </div>
               </div>
             )
@@ -384,7 +237,7 @@ function ProjectsTab({ lang }) {
     <div className="animate-tab border border-[#d6cfc4] divide-y divide-[#d6cfc4]">
       {t.projects.items.map((p, i) => (
         <div key={i} className="bg-white p-5 sm:p-7 flex items-start gap-4 sm:gap-6 hover:bg-[#faf8f4] transition-colors group">
-          <span className="text-xs text-[#a8a29e] font-mono pt-0.5 flex-shrink-0 w-5">
+          <span className="text-xs text-[#78716c] font-mono pt-0.5 flex-shrink-0 w-5">
             {String(i + 1).padStart(2, '0')}
           </span>
           <div className="flex-1 min-w-0">
@@ -393,9 +246,8 @@ function ProjectsTab({ lang }) {
               <Tag>{p.tag}</Tag>
             </div>
             <p className="text-sm text-[#78716c] leading-relaxed">{p.desc}</p>
-            <p className="text-xs text-[#c4bdb5] italic mt-3">{t.projects.placeholder}</p>
           </div>
-          <FolderOpen size={18} weight="duotone" className="text-[#c4bdb5] group-hover:text-[#9a3412] transition-colors flex-shrink-0 mt-1" />
+          <FolderOpen size={18} weight="duotone" className="text-[#78716c] group-hover:text-[#9a3412] transition-colors flex-shrink-0 mt-1" />
         </div>
       ))}
     </div>
@@ -439,16 +291,13 @@ function AchievementsTab({ lang }) {
           <Rule />
           <div className="mt-4 flex items-center justify-between flex-wrap gap-2">
             <p className="text-sm text-[#78716c]">
-              {t.team} ： <span className="font-semibold text-[#1c1917]">{t.teamName}</span>
+              {t.team}{lang === 'zh' ? '：' : ': '}<span className="font-semibold text-[#1c1917]">{t.teamName}</span>
             </p>
             <span className="text-[11px] font-medium tracking-widest uppercase px-2 py-0.5 border border-[#d4a017] text-[#d4a017]">
               {t.champion}
             </span>
           </div>
         </div>
-      </div>
-      <div className="border border-dashed border-[#d6cfc4] p-7 text-center">
-        <p className="text-sm text-[#c4bdb5] italic">{t.placeholder}</p>
       </div>
     </div>
   )
@@ -463,7 +312,7 @@ function ExperimentsTab({ lang }) {
         <div className="bg-black p-3 sm:p-4">
           <video className="w-full block" style={{ maxHeight: '460px', objectFit: 'contain' }}
             src={`${import.meta.env.BASE_URL}clinostat.mp4`}
-            autoPlay loop muted playsInline />
+            autoPlay loop muted playsInline aria-label={t.title} />
         </div>
         <div className="p-6 sm:p-8">
           <div className="flex items-start gap-3 mb-4 flex-wrap">
@@ -475,9 +324,6 @@ function ExperimentsTab({ lang }) {
             {t.body.map((para, i) => <p key={i}>{para}</p>)}
           </div>
         </div>
-      </div>
-      <div className="border border-dashed border-[#d6cfc4] p-7 text-center">
-        <p className="text-sm text-[#c4bdb5] italic">{t.placeholder}</p>
       </div>
     </div>
   )
@@ -548,7 +394,7 @@ function GuestbookTab({ lang, user, openModal }) {
             />
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-[#c4bdb5]">{t.charCount(content.length)}</span>
+            <span className="text-xs text-[#78716c]">{t.charCount(content.length)}</span>
             <button
               onClick={postMessage}
               disabled={posting || !content.trim()}
@@ -590,7 +436,7 @@ function GuestbookTab({ lang, user, openModal }) {
       <div className="border border-[#d6cfc4] divide-y divide-[#d6cfc4]">
         {messages.length === 0 ? (
           <div className="bg-white p-10 text-center">
-            <p className="text-sm text-[#c4bdb5] italic">{t.empty}</p>
+            <p className="text-sm text-[#78716c] italic">{t.empty}</p>
           </div>
         ) : messages.map(msg => (
           <div key={msg.id}
@@ -604,14 +450,14 @@ function GuestbookTab({ lang, user, openModal }) {
               <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
                 <span className="text-sm font-medium text-[#1c1917]">{msg.author.username}</span>
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-[#c4bdb5]">
+                  <span className="text-xs text-[#78716c]">
                     {new Date(msg.created_at).toLocaleString()}
                   </span>
                   {msg.is_own && (
                     <button
                       onClick={() => deleteMessage(msg.id)}
-                      className="text-xs text-[#c4bdb5] hover:text-[#9a3412] transition-colors
-                                 opacity-0 group-hover:opacity-100"
+                      className="text-xs text-[#78716c] hover:text-[#9a3412] transition-colors
+                                 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
                     >
                       {t.deleteBtn}
                     </button>
@@ -629,8 +475,8 @@ function GuestbookTab({ lang, user, openModal }) {
 
 /* ── Root ───────────────────────────────────────────────────────── */
 export default function App() {
-  const [lang, setLang] = useState('en')
-  const [activeTab, setActiveTab] = useState(0)
+  const [lang, setLang] = useState(initialLang)
+  const [activeTab, setActiveTab] = useState(tabFromHash)
   const [animKey, setAnimKey] = useState(0)
   const [user, setUser] = useState(null)
   const [showModal, setShowModal] = useState(false)
@@ -639,17 +485,27 @@ export default function App() {
 
   // Check if already logged in via cookie on mount
   useEffect(() => {
+    if (!HAS_BACKEND) return
     fetch('/api/me', { credentials: 'include' })
       .then(r => r.ok ? r.json() : null)
       .then(u => u && setUser(u))
       .catch(() => {})
   }, [])
 
-  const handleTabChange = (i) => {
-    if (i === activeTab) return
-    setActiveTab(i)
-    setAnimKey(k => k + 1)
-  }
+  // The tab lives in the URL hash, so tabs can be linked to and the back button works
+  useEffect(() => {
+    const onHashChange = () => {
+      setActiveTab(tabFromHash())
+      setAnimKey(k => k + 1)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'
+    try { localStorage.setItem('lang', lang) } catch { /* storage unavailable */ }
+  }, [lang])
 
   const toggleLang = () => {
     setLang(l => l === 'en' ? 'zh' : 'en')
@@ -678,11 +534,11 @@ export default function App() {
       <div className="max-w-[820px] mx-auto border-x border-[#d6cfc4] min-h-screen flex flex-col bg-[#f7f3ed]">
 
         {/* ── Hero ── */}
-        <header className="animate-hero relative px-4 pt-10 pb-8 border-b border-[#d6cfc4] sm:px-10 sm:pt-14 sm:pb-10">
+        <header className="animate-hero relative px-4 pt-16 pb-8 border-b border-[#d6cfc4] sm:px-10 sm:pt-14 sm:pb-10">
 
           {/* Top-right controls */}
           <div className="absolute top-4 right-4 flex items-center gap-2 sm:top-6 sm:right-8">
-            {user ? (
+            {HAS_BACKEND && (user ? (
               <div className="flex items-center gap-2">
                 <div className="flex items-center gap-1.5 px-2 py-1 border border-[#d6cfc4] bg-white">
                   <Avatar user={user} size={5} />
@@ -720,7 +576,7 @@ export default function App() {
                   {t.auth.registerBtn}
                 </button>
               </div>
-            )}
+            ))}
             <button
               onClick={toggleLang}
               className="text-[11px] font-medium tracking-widest uppercase
@@ -744,7 +600,7 @@ export default function App() {
               <p className="text-[10px] tracking-[0.2em] uppercase text-[#78716c] mt-2 mb-3 sm:text-[11px] sm:mt-3 sm:mb-4">
                 {t.hero.subtitle}
               </p>
-              <p className="text-xs text-[#a8a29e] mb-4 sm:mb-5">{t.hero.institution}</p>
+              <p className="text-xs text-[#78716c] mb-4 sm:mb-5">{t.hero.institution}</p>
               <div className="flex gap-2 flex-wrap justify-center sm:justify-start items-center">
                 <a href="https://github.com/Thomas-Zhang-You-Wei" target="_blank" rel="noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium tracking-wide
@@ -779,15 +635,15 @@ export default function App() {
         {/* ── Tab Nav ── */}
         <nav className="sticky top-0 z-10 border-b border-[#d6cfc4] bg-[#f7f3ed]/90 backdrop-blur-sm px-2 sm:px-10 overflow-x-auto">
           <div className="flex min-w-max">
-            {t.tabs.map((tab, i) => (
-              <button key={tab} onClick={() => handleTabChange(i)}
+            {t.tabs.slice(0, TAB_IDS.length).map((tab, i) => (
+              <a key={tab} aria-current={activeTab === i ? 'page' : undefined} href={`#${TAB_IDS[i]}`}
                 className={`relative px-3 py-4 text-[11px] font-medium tracking-[0.12em] uppercase
                             transition-colors duration-150 cursor-pointer whitespace-nowrap
                             sm:px-4 sm:text-xs sm:tracking-[0.15em]
-                            ${activeTab === i ? 'text-[#1c1917]' : 'text-[#a8a29e] hover:text-[#78716c]'}`}>
+                            ${activeTab === i ? 'text-[#1c1917]' : 'text-[#78716c] hover:text-[#1c1917]'}`}>
                 {tab}
                 {activeTab === i && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#9a3412]" />}
-              </button>
+              </a>
             ))}
           </div>
         </nav>
@@ -798,12 +654,12 @@ export default function App() {
           {activeTab === 1 && <ProjectsTab lang={lang} />}
           {activeTab === 2 && <AchievementsTab lang={lang} />}
           {activeTab === 3 && <ExperimentsTab lang={lang} />}
-          {activeTab === 4 && <GuestbookTab lang={lang} user={user} openModal={openModal} />}
+          {HAS_BACKEND && activeTab === 4 && <GuestbookTab lang={lang} user={user} openModal={openModal} />}
         </main>
 
         {/* ── Footer ── */}
         <footer className="px-4 py-6 border-t border-[#d6cfc4] text-center sm:px-10">
-          <p className="text-xs text-[#a8a29e] italic" style={{ fontFamily: 'var(--font-serif)' }}>{t.footer}</p>
+          <p className="text-xs text-[#78716c] italic" style={{ fontFamily: 'var(--font-serif)' }}>{t.footer}</p>
         </footer>
 
       </div>

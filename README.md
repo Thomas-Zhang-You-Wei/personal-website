@@ -1,16 +1,33 @@
-# React + Vite
+# Thomas Chang 個人網站
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite + Tailwind CSS 的中英雙語個人網站，另有選用的 FastAPI 後端（登入與留言板）。
 
-Currently, two official plugins are available:
+## 更新內容
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+網站上的中英文文字都在 `src/content.jsx`，改完 `en` 記得同步改 `zh`。
+圖片放在 `src/assets/`，影片放在 `public/`。
 
-## React Compiler
+## 開發
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+要測試登入和留言板，另外啟動後端（第一次先安裝套件）：
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+pip install -r backend/requirements.txt
+python -m uvicorn backend.main:app --reload
+```
+
+## 建置與部署
+
+| 指令 | 用途 | 登入 / 留言板 |
+|------|------|------|
+| `npm run build` | GitHub Pages（推到 `main` 會自動部署） | 隱藏，因為 Pages 沒有後端 |
+| `npm run build:server` | 自架，由 FastAPI 提供網頁 | 顯示 |
+
+自架步驟見 `deploy_windows/DEPLOY_GUIDE.md`，安全修正紀錄見 `SECURITY_FIXES.md`。
+
+推送前可先跑 `npm run lint` 和 `npm run build`。
