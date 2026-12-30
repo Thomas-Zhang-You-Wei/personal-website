@@ -1,4 +1,3 @@
-import { clino, meanGravity } from './clino.js'
 import { INK, PAPER, RED, TAU, disc, pill, pointIn, startLoop } from './loop.js'
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
@@ -128,30 +127,6 @@ export function createHandover(canvas, onLost) {
       stop()
     },
   }
-}
-
-export function createGravity(canvas, onMean) {
-  let shown = ''
-  let wait = 0
-  return startLoop(canvas, (x, w, h, dt) => {
-    const r = Math.min(w, h) / 2 - 10
-    const spot = (g) => [w / 2 + (g[0] * 0.9 + g[2] * 0.43) * r, h / 2 - g[1] * r, g[2] * 0.9 - g[0] * 0.43]
-    x.clearRect(0, 0, w, h)
-    disc(x, w / 2, h / 2, r, '#2a2021')
-    for (const g of clino.trail) {
-      const [px, py, z] = spot(g)
-      x.fillStyle = z > 0 ? PAPER : 'rgba(246,239,236,.28)'
-      x.fillRect(px - 1, py - 1, 2, 2)
-    }
-    const now = clino.trail.at(-1)
-    if (now) disc(x, ...spot(now).slice(0, 2), 7, RED)
-    wait += dt
-    const text = meanGravity().toFixed(2)
-    if (wait > 0.12 && text !== shown) {
-      wait = 0
-      onMean((shown = text))
-    }
-  })
 }
 
 const DRONES = 14

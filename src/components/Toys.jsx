@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createGravity, createHandover, createSwarm } from '../engine/toys.js'
-import { setClinoSpeed } from '../engine/clino.js'
+import { createHandover, createSwarm } from '../engine/toys.js'
 import { reducedMotion } from '../engine/loop.js'
 
 export function SwarmToy({ t }) {
@@ -128,35 +127,5 @@ export function JournalStage({ t, repoUrl }) {
         </p>
       </div>
     </div>
-  )
-}
-
-const MAX_SPEED = 4.2
-
-export function ClinostatToy({ t }) {
-  const canvas = useRef(null)
-  const [mean, setMean] = useState('1.00')
-  const [speed, setSpeed] = useState({ outer: 46, inner: 71 })
-
-  useEffect(() => createGravity(canvas.current, setMean), [])
-  useEffect(() => {
-    setClinoSpeed((speed.outer / 100) * MAX_SPEED, (speed.inner / 100) * MAX_SPEED)
-  }, [speed])
-
-  return (
-    <figure className="toy gravity">
-      <canvas ref={canvas} role="img" aria-label={t.canvas} />
-      <p><output>{mean}<small> g</small></output>{t.mean}</p>
-      <div className="sliders">
-        {['outer', 'inner'].map((axis) => (
-          <label key={axis}>
-            {t[axis]}
-            <input type="range" min="0" max="100" value={speed[axis]}
-              onChange={(e) => setSpeed({ ...speed, [axis]: Number(e.target.value) })} />
-          </label>
-        ))}
-      </div>
-      <figcaption>{t.hint}</figcaption>
-    </figure>
   )
 }

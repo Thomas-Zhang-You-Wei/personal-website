@@ -9,7 +9,7 @@ import { LINKS, T } from './content.jsx'
 import { startParticles } from './engine/particles.js'
 import { reducedMotion } from './engine/loop.js'
 import { GrowthChart } from './components/GrowthChart.jsx'
-import { ClinostatToy, HandoverToy, JournalStage, SwarmToy } from './components/Toys.jsx'
+import { HandoverToy, JournalStage, SwarmToy } from './components/Toys.jsx'
 
 const SECTIONS = ['hero', 'uav', 'award', 'bioreactor', 'journal', 'clinostat', 'handover', 'about']
 
@@ -49,7 +49,6 @@ function Project({ id, t, children }) {
 export default function App() {
   const [lang, setLang] = useState(initialLang)
   const [current, setCurrent] = useState(0)
-  const [clinoClip, setClinoClip] = useState(0)
   const canvas = useRef(null)
   const main = useRef(null)
   const t = T[lang]
@@ -144,23 +143,23 @@ export default function App() {
           <JournalStage t={t.journal} repoUrl={LINKS.journal} />
         </section>
         <Project id="clinostat" t={t.clinostat}>
-          <div className="pair">
-            <ClinostatToy t={t.clinostat} />
-            <div className="clip-box">
+          <div className="duo vids">
+            <figure className="shot">
               <video
-                key={clinoClip}
-                src={`${import.meta.env.BASE_URL}${clinoClip ? 'clinostat-build.mp4' : 'clinostat.mp4'}`}
-                aria-label={t.clinostat.videos[clinoClip]}
+                src={`${import.meta.env.BASE_URL}clinostat-build.mp4`}
+                aria-label={t.clinostat.videos[0]}
                 autoPlay={!still} controls={still} loop muted playsInline
               />
-              <div className="segment mini" role="group" aria-label={t.clinostat.clipLabel}>
-                {[0, 1].map((idx) => (
-                  <button key={idx} type="button" aria-pressed={clinoClip === idx} onClick={() => setClinoClip(idx)}>
-                    {t.clinostat.clips[idx]}
-                  </button>
-                ))}
-              </div>
-            </div>
+              <figcaption>{t.clinostat.clips[0]}</figcaption>
+            </figure>
+            <figure className="shot">
+              <video
+                src={`${import.meta.env.BASE_URL}clinostat.mp4`}
+                aria-label={t.clinostat.videos[1]}
+                autoPlay={!still} controls={still} loop muted playsInline
+              />
+              <figcaption>{t.clinostat.clips[1]}</figcaption>
+            </figure>
           </div>
           <p className="links"><a href={LINKS.clinostat} target="_blank" rel="noreferrer">{t.clinostat.repo}</a></p>
         </Project>

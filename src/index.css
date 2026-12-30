@@ -89,27 +89,13 @@ h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.0
 .segment button { border-color: transparent; }
 .segment button:hover { background: none; color: var(--paper); }
 .segment button[aria-pressed=true] { background: var(--paper); color: var(--ink); }
-.gravity { display: grid; grid-template-columns: 124px 1fr; gap: 10px 16px; align-items: center; }
-.gravity canvas { height: 124px; cursor: default; }
-.gravity p { font-size: 14px; line-height: 1.4; }
-.gravity output { display: block; font: 700 44px/1.1 var(--display); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.gravity small { font-size: 18px; }
-.gravity .sliders, .gravity figcaption { grid-column: 1 / -1; }
-.sliders label { display: grid; grid-template-columns: 6.2em 1fr; align-items: center; font-size: 15px; font-weight: 700; }
-input[type=range] { width: 100%; height: 40px; margin: 0; accent-color: var(--red); cursor: pointer; }
-.pair { display: grid; grid-template-columns: 1fr 185px; gap: 14px; margin-top: 24px; align-items: stretch; }
-.pair .toy { margin: 0; }
-.clip-box { display: grid; grid-template-rows: 1fr auto; gap: 8px; min-height: 0; }
-.clip-box video { width: 100%; height: 100%; min-height: 0; max-height: 260px; object-fit: cover; border-radius: 16px; overflow: hidden; background: var(--panel); }
-.segment.mini { justify-content: center; padding: 3px; }
-.segment.mini button { font-size: 13px; padding: 6px 12px; min-height: 32px; flex: 1; }
-
 .first { font: 700 clamp(76px, min(9vw, 15svh), 130px)/.85 var(--display); letter-spacing: -.06em; color: var(--red); margin-bottom: 18px; }
 .bento { display: grid; grid-template-columns: 1.18fr 1fr; grid-template-rows: 172px 148px; gap: 12px; margin-top: 18px; }
 .bento .tall { grid-row: 1 / 3; }
 .duo { display: grid; grid-template-columns: 1.38fr 1fr; gap: 12px; margin-top: 18px; height: 265px; }
+.duo.vids { grid-template-columns: 1fr 1fr; height: 360px; }
 .shot { position: relative; display: block; overflow: hidden; border-radius: 12px; background: var(--panel); height: 100%; }
-.shot img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; transition: scale .4s; }
+.shot img, .shot video { width: 100%; height: 100%; object-fit: cover; border-radius: 0; transition: scale .4s; }
 .shot.hw img { object-position: 50% 42%; }
 .shot:hover img { scale: 1.03; }
 .shot span, .shot figcaption {
@@ -149,13 +135,13 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
   section { padding-top: 84px; padding-bottom: 6vh; }
   h2 { margin-bottom: 10px; }
   .toy { margin-top: 16px; }
-  .toy:not(.gravity) canvas { height: clamp(160px, 27svh, 230px); }
+  .toy canvas { height: clamp(160px, 27svh, 230px); }
   .toy canvas.tall { height: clamp(190px, 28svh, 250px); }
   .stage-media video { width: min(100%, 325px); max-height: 80svh; }
   #award .first { margin-bottom: 10px; }
   .bento { grid-template-rows: 148px 128px; margin-top: 12px; }
   .duo { height: 225px; margin-top: 14px; }
-  .clip-box video { max-height: 230px; }
+  .duo.vids { height: 295px; }
   #about .about-main { font-size: 16px; }
   #about dd { font-size: 14px; }
   #about .head { margin-bottom: 14px; }
@@ -179,13 +165,13 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
   .motto { justify-self: start; font-size: clamp(24px, 7vw, 34px); padding: 8px 0 24px; }
 }
 @media (max-width: 480px) {
-  .pair { grid-template-columns: 1fr; }
-  .clip-box video { height: 240px; max-height: 240px; }
   .bento { grid-template-columns: 1fr 1fr; grid-template-rows: 195px 155px; }
   .bento > a.shot { grid-column: 1 / -1; }
   .bento .tall { grid-row: auto; }
   .duo { grid-template-columns: 1fr; height: auto; }
   .duo .shot { height: 220px; }
+  .duo.vids { grid-template-columns: 1fr 1fr; height: 260px; }
+  .duo.vids .shot { height: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
