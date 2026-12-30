@@ -6,6 +6,7 @@ export const LINKS = {
   clinostat: 'https://github.com/Thomas-Zhang-You-Wei/3D-Clinostat',
   runspace: 'https://www.linkedin.com/posts/runspace-innovation-challenge_spacecanary-biosensor-biomanufacturing-activity-7394222414127304705-WTf_',
   businessweekly: 'https://campaign.businessweekly.com.tw/bw/ad-260923-888',
+  pioreactor: 'https://pioreactor.com/',
 }
 
 export const T = {
@@ -55,9 +56,7 @@ export const T = {
       tag: '工程',
       title: <>替酵母菌<br />寫外掛</>,
       body: <>在 <b>Space Ark Bio</b> 負責 Pioreactor 生物反應器的系統配置與外掛模組開發，調整培養條件，讓酵母產出更多蝦紅素。這頁的紅色，就是蝦紅素的顏色。</>,
-      canvas: '酵母培養動畫，點一下加入酵母',
-      action: '重新培養',
-      stat: (n, red) => `${n} 顆酵母，紅度 ${red}%。點一下放更多`,
+      link: 'Pioreactor 官網 ↗',
       chartTitle: '前 24 小時的生長曲線',
       chartLabel: '兩台 Pioreactor 前 24 小時的 OD 讀值變化',
       units: ['1 號機', '2 號機'],
@@ -154,9 +153,7 @@ export const T = {
       tag: 'Engineering',
       title: 'Plug-ins for yeast',
       body: <>At <b>Space Ark Bio</b> I configure the Pioreactor system and develop plug-in modules, tuning how yeast is grown so it makes more astaxanthin. The red on this page is the colour of astaxanthin.</>,
-      canvas: 'Yeast culture animation. Click to add yeast',
-      action: 'Start over',
-      stat: (n, red) => `${n} cells, ${red}% red. Click to add more`,
+      link: 'Pioreactor ↗',
       chartTitle: 'Growth over the first 24 hours',
       chartLabel: 'OD readings from two Pioreactors over 24 hours',
       units: ['Reactor 1', 'Reactor 2'],

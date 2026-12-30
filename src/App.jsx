@@ -5,7 +5,7 @@ import { LINKS, T } from './content.jsx'
 import { startParticles } from './engine/particles.js'
 import { reducedMotion } from './engine/loop.js'
 import { GrowthChart } from './components/GrowthChart.jsx'
-import { ClinostatToy, HandoverToy, JournalToy, SwarmToy, YeastToy } from './components/Toys.jsx'
+import { ClinostatToy, HandoverToy, JournalToy, SwarmToy } from './components/Toys.jsx'
 
 const SECTIONS = ['hero', 'uav', 'award', 'bioreactor', 'journal', 'clinostat', 'handover', 'about']
 
@@ -112,7 +112,8 @@ export default function App() {
         </section>
 
         <Project id="bioreactor" t={t.bioreactor}>
-          <GrowthChart t={t.bioreactor} fallback={<YeastToy t={t.bioreactor} />} />
+          <GrowthChart t={t.bioreactor} fallback={null} />
+          <p className="links"><a href={LINKS.pioreactor} target="_blank" rel="noreferrer">{t.bioreactor.link}</a></p>
         </Project>
         <Project id="journal" t={t.journal}>
           <JournalToy t={t.journal} />

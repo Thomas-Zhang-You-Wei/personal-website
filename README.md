@@ -23,7 +23,7 @@ I'm a Master's student in **Electrical Engineering (Master Program of Cybersecur
 This repository hosts the source code for my bilingual (**EN / 繁體中文**) interactive personal website:
 
 - **Stack**: React 19, Vite, plain CSS, and a custom **native WebGL** particle engine (no third-party runtime animation libraries).
-- **Interactive Demos**: Scroll-driven 3D particle morphing paired with hands-on 2D Canvas panels for UAV swarm slot scheduling, multi-agent journal handoff, bioreactor yeast growth, dual-axis clinostat microgravity simulation, and LEO satellite handover.
+- **Interactive Demos**: Scroll-driven 3D particle morphing paired with hands-on 2D Canvas panels for UAV swarm slot scheduling, multi-agent journal handoff, dual-axis clinostat microgravity simulation, and LEO satellite handover.
 
 ## Local Development
 
