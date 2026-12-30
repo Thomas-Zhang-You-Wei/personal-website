@@ -1,69 +1,21 @@
 import { useEffect, useRef } from 'react'
+import podcastPhoto from '../assets/runspace-podcast.jpg'
+import spaceCanaryPhoto from '../assets/space-canary-hw.jpg'
+import runspacePhoto from '../assets/runspace.jpg'
+import pastaShrimpPhoto from '../assets/pasta-shrimp.jpg'
+import roverPhoto from '../assets/rover-hw.jpg'
+import labPhoto from '../assets/lab-astaxanthin.jpg'
 import { RAIL } from '../content.jsx'
 import { reducedMotion } from '../engine/loop.js'
 
-const CHAPTERS = ['uav', 'award', 'bioreactor', 'clinostat', 'journal', 'rover', 'life']
-
-const GLYPHS = {
-  uav: (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m7.5 7.5 9 9m0-9-9 9" />
-      <circle cx="6" cy="6" r="2.7" />
-      <circle cx="18" cy="6" r="2.7" />
-      <circle cx="6" cy="18" r="2.7" />
-      <circle cx="18" cy="18" r="2.7" />
-      <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
-    </svg>
-  ),
-  award: (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7.5 5h9v5.2a4.5 4.5 0 0 1-9 0V5Z" />
-      <path d="M7.5 6.8H5a2.3 2.3 0 0 0 0 4.6h2.5M16.5 6.8H19a2.3 2.3 0 0 1 0 4.6h-2.5" />
-      <path d="M12 14.7V18.5M8.5 19h7" />
-    </svg>
-  ),
-  bioreactor: (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9.5 3.5v3M14.5 3.5v3M7 6.5h10v2.3H7z" />
-      <path d="M8 8.8h8v9.4a2.2 2.2 0 0 1-2.2 2.3h-3.6A2.2 2.2 0 0 1 8 18.2V8.8Z" />
-      <path d="M8 14.3c1.6-.9 3.2.9 4.8 0 1.1-.6 2.1-.4 3.2.2" />
-    </svg>
-  ),
-  clinostat: (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="4.5" y="4.5" width="15" height="15" rx="2.5" transform="rotate(14 12 12)" />
-      <rect x="7.8" y="7.8" width="8.4" height="8.4" rx="1.4" transform="rotate(-18 12 12)" />
-      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
-    </svg>
-  ),
-  journal: (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="8" cy="12" r="4.2" />
-      <circle cx="16" cy="12" r="4.2" />
-      <path d="M10.4 8.6a4.2 4.2 0 0 1 3.2 0M13.6 15.4a4.2 4.2 0 0 1-3.2 0" />
-    </svg>
-  ),
-  rover: (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <rect x="6" y="7.5" width="12" height="11" rx="2.5" />
-      <path d="M4 10v3.5M4 15.5V18M20 10v3.5M20 15.5V18" />
-      <circle cx="9.6" cy="10.8" r="1.1" />
-      <circle cx="14.4" cy="10.8" r="1.1" />
-      <path d="M9.5 4.8a4.2 4.2 0 0 1 5 0" />
-    </svg>
-  ),
-  life: (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <g transform="rotate(-32 12 12)">
-        <path d="M8.5 12h7" />
-        <rect x="6" y="7.8" width="2.4" height="8.4" rx=".8" />
-        <rect x="3.5" y="9.2" width="2.1" height="5.6" rx=".7" />
-        <rect x="15.6" y="7.8" width="2.4" height="8.4" rx=".8" />
-        <rect x="18.4" y="9.2" width="2.1" height="5.6" rx=".7" />
-      </g>
-    </svg>
-  ),
-}
+const CARDS = [
+  { key: 'canary', id: 'award', img: spaceCanaryPhoto, label: 'Space Canary', tilt: '5deg', pos: '50% 48%' },
+  { key: 'runspace', id: 'award', img: runspacePhoto, label: 'RunSpace', tilt: '-3.5deg', pos: '50% 40%' },
+  { key: 'life', id: 'life', img: pastaShrimpPhoto, label: RAIL.life, tilt: '6deg', pos: '50% 50%' },
+  { key: 'rover', id: 'rover', img: roverPhoto, label: RAIL.rover, tilt: '-6deg', pos: '50% 52%' },
+  { key: 'lab', id: 'bioreactor', img: labPhoto, label: RAIL.bioreactor, tilt: '-3.5deg', pos: '50% 62%' },
+  { key: 'podcast', id: 'award', img: podcastPhoto, label: 'Podcast', tilt: '4.5deg', pos: '50% 45%' },
+]
 
 export function HeroOrbit({ t }) {
   const wrapRef = useRef(null)
@@ -79,7 +31,7 @@ export function HeroOrbit({ t }) {
     if (!wrap || !stage || !ring) return
 
     const still = reducedMotion()
-    let angle = -Math.PI / 2 + 0.14
+    let angle = -Math.PI / 3
     let cx = 0
     let cy = 0
     let rx = 0
@@ -97,20 +49,20 @@ export function HeroOrbit({ t }) {
       const uScale = 1.2 * (narrow ? Math.min(0.62, (w / h) * 1.15) : 0.9 * Math.min(1, w / h / 1.45))
       const sphereR = (uScale * 2.1 / 4.6) * (h / 2)
       const base = narrow
-        ? Math.min(sphereR * 1.26, cx - 32, w - 42 - cx, cy - 88)
-        : Math.min(sphereR * 1.34, cx - 610, w - 142 - cx, cy - 114, h - 76 - cy)
-      const r = Math.max(narrow ? 112 : 172, base)
-      rx = r
-      ry = r
+        ? Math.min(sphereR * 1.38, cx - 34, w - 44 - cx, cy - 88)
+        : Math.min(sphereR * 1.44, cx - 640, w - 152 - cx, cy - 108, h - 76 - cy)
+      const r = Math.max(narrow ? 122 : 184, base)
+      rx = r * (narrow ? 1.04 : 1.06)
+      ry = r * (narrow ? 1.04 : 1.06)
 
       stage.style.left = `${cx.toFixed(1)}px`
       stage.style.top = `${cy.toFixed(1)}px`
-      ring.style.width = `${(rx * 2).toFixed(1)}px`
-      ring.style.height = `${(ry * 2).toFixed(1)}px`
+      ring.style.width = `${(rx * 2.04).toFixed(1)}px`
+      ring.style.height = `${(ry * 2.04).toFixed(1)}px`
     }
 
     const place = () => {
-      const step = (Math.PI * 2) / CHAPTERS.length
+      const step = (Math.PI * 2) / CARDS.length
       itemsRef.current.forEach((el, idx) => {
         if (!el) return
         const a = angle + idx * step
@@ -145,7 +97,7 @@ export function HeroOrbit({ t }) {
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
       last = now
       if (!pausedRef.current) {
-        angle += dt * 0.045
+        angle += dt * 0.036
         place()
       }
       if (active) raf = requestAnimationFrame(tick)
@@ -177,25 +129,29 @@ export function HeroOrbit({ t }) {
   return (
     <nav ref={wrapRef} className="hero-orbit" aria-label={t.orbitLabel} data-interactive="1">
       <div ref={stageRef} className="orbit-stage">
-        <svg ref={ringRef} className="orbit-ring" viewBox="-100 -100 200 200" aria-hidden="true">
-          <circle cx="0" cy="0" r="99" fill="none" stroke="rgba(210, 237, 255, 0.14)" strokeWidth="0.7" strokeDasharray="2.5 5.5" />
-          <circle cx="0" cy="0" r="91" fill="none" stroke="rgba(103, 204, 255, 0.12)" strokeWidth="0.5" />
+        <svg ref={ringRef} className="orbit-ring" viewBox="-110 -110 220 220" aria-hidden="true">
+          <circle cx="0" cy="0" r="98" fill="none" stroke="rgba(188, 226, 255, 0.14)" strokeWidth="0.65" strokeDasharray="2 5" />
+          <ellipse cx="0" cy="0" rx="104" ry="74" transform="rotate(-18)" fill="none" stroke="rgba(130, 231, 255, 0.12)" strokeWidth="0.55" />
+          <ellipse cx="0" cy="0" rx="104" ry="70" transform="rotate(24)" fill="none" stroke="rgba(188, 226, 255, 0.09)" strokeWidth="0.5" />
         </svg>
-        {CHAPTERS.map((id, idx) => (
+        {CARDS.map((card, idx) => (
           <a
-            key={id}
+            key={card.key}
             ref={(el) => { itemsRef.current[idx] = el }}
             className="orbit-node"
-            href={`#${id}`}
-            aria-label={t[id].names}
-            title={t[id].names}
+            href={`#${card.id}`}
+            style={{ '--tilt': card.tilt }}
+            aria-label={`${card.label} — ${t[card.id].names}`}
+            title={t[card.id].names}
             onPointerEnter={pause}
             onPointerLeave={resume}
             onFocus={pause}
             onBlur={resume}
           >
-            <span className="orbit-icon">{GLYPHS[id]}</span>
-            <span className="orbit-lbl" lang="en" aria-hidden="true">{RAIL[id]}</span>
+            <span className="orbit-thumb">
+              <img src={card.img} alt="" style={{ objectPosition: card.pos }} loading="eager" />
+            </span>
+            <span className="orbit-lbl" lang="en" aria-hidden="true">{card.label}</span>
           </a>
         ))}
       </div>

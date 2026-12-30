@@ -171,15 +171,68 @@ function clinostat(f) {
   return [(R() - 0.5) * 3.1, -1.37 + (R() - 0.5) * 0.08, s * 0.27, STILL, 0]
 }
 
+const FONT = {
+  R: [[[0, 0], [0, 1]], [[0, 1], [0.7, 1]], [[0.7, 1], [0.95, 0.82]], [[0.95, 0.82], [0.95, 0.65]], [[0.95, 0.65], [0.7, 0.52]], [[0.7, 0.52], [0, 0.52]], [[0.48, 0.52], [1, 0]]],
+  U: [[[0, 1], [0, 0.22]], [[0, 0.22], [0.25, 0]], [[0.25, 0], [0.75, 0]], [[0.75, 0], [1, 0.22]], [[1, 0.22], [1, 1]]],
+  N: [[[0, 0], [0, 1]], [[0, 1], [1, 0]], [[1, 0], [1, 1]]],
+  S: [[[0.95, 0.86], [0.72, 1]], [[0.72, 1], [0.24, 1]], [[0.24, 1], [0.05, 0.82]], [[0.05, 0.82], [0.05, 0.64]], [[0.05, 0.64], [0.95, 0.36]], [[0.95, 0.36], [0.95, 0.16]], [[0.95, 0.16], [0.72, 0]], [[0.72, 0], [0.24, 0]], [[0.24, 0], [0.05, 0.14]]],
+  P: [[[0, 0], [0, 1]], [[0, 1], [0.72, 1]], [[0.72, 1], [0.96, 0.82]], [[0.96, 0.82], [0.96, 0.62]], [[0.96, 0.62], [0.72, 0.48]], [[0.72, 0.48], [0, 0.48]]],
+  A: [[[0, 0], [0.5, 1]], [[0.5, 1], [1, 0]], [[0.22, 0.36], [0.78, 0.36]]],
+  C: [[[0.95, 0.84], [0.7, 1]], [[0.7, 1], [0.28, 1]], [[0.28, 1], [0.05, 0.78]], [[0.05, 0.78], [0.05, 0.22]], [[0.05, 0.22], [0.28, 0]], [[0.28, 0], [0.7, 0]], [[0.7, 0], [0.95, 0.16]]],
+  E: [[[0.95, 1], [0.05, 1]], [[0.05, 1], [0.05, 0]], [[0.05, 0], [0.95, 0]], [[0.05, 0.52], [0.78, 0.52]]],
+  2: [[[0.06, 0.82], [0.28, 1]], [[0.28, 1], [0.75, 1]], [[0.75, 1], [0.95, 0.8]], [[0.95, 0.8], [0.95, 0.62]], [[0.95, 0.62], [0.05, 0]], [[0.05, 0], [0.98, 0]]],
+  0: [[[0.25, 1], [0.75, 1]], [[0.75, 1], [0.95, 0.78]], [[0.95, 0.78], [0.95, 0.22]], [[0.95, 0.22], [0.75, 0]], [[0.75, 0], [0.25, 0]], [[0.25, 0], [0.05, 0.22]], [[0.05, 0.22], [0.05, 0.78]], [[0.05, 0.78], [0.25, 1]]],
+  5: [[[0.95, 1], [0.1, 1]], [[0.1, 1], [0.08, 0.56]], [[0.08, 0.56], [0.72, 0.56]], [[0.72, 0.56], [0.95, 0.38]], [[0.95, 0.38], [0.95, 0.16]], [[0.95, 0.16], [0.72, 0]], [[0.72, 0], [0.24, 0]], [[0.24, 0], [0.05, 0.14]]],
+}
+
+function buildTextSegments(text, halfArc, yBase, height) {
+  const step = 1.32
+  const span = (text.length - 1) * step + 1
+  const out = []
+  let total = 0
+  for (let c = 0; c < text.length; c++) {
+    const strokes = FONT[text[c]]
+    if (!strokes) continue
+    for (const [[x0, y0], [x1, y1]] of strokes) {
+      const u0 = ((c * step + x0) / span) * 2 - 1
+      const u1 = ((c * step + x1) / span) * 2 - 1
+      const len = Math.hypot((u1 - u0) * halfArc, (y1 - y0) * height)
+      total += len
+      out.push([u0 * halfArc, yBase + y0 * height, u1 * halfArc, yBase + y1 * height, total])
+    }
+  }
+  return { segs: out, total }
+}
+
+const TROPHY_WORD = buildTextSegments('RUNSPACE', 0.96, 0.56, 0.22)
+const TROPHY_YEAR = buildTextSegments('2025', 0.55, 0.26, 0.2)
+
+function sampleArcText(textData, radAtY) {
+  const target = R() * textData.total
+  let seg = textData.segs[textData.segs.length - 1]
+  for (const s of textData.segs) {
+    if (target <= s[4]) { seg = s; break }
+  }
+  const t = R()
+  const ang = seg[0] + (seg[2] - seg[0]) * t + (R() - 0.5) * 0.022
+  const y = seg[1] + (seg[3] - seg[1]) * t + (R() - 0.5) * 0.014
+  const r = radAtY(y) + 0.032
+  return [sin(ang) * r, y, cos(ang) * r, STILL, 1]
+}
+
 function trophy(f, i) {
+  const cupRadius = (y) => 0.16 + 0.5 * Math.max(0, (y + 0.05) / 1.15) ** 0.42
+  if (f < 0.14) return sampleArcText(TROPHY_WORD, cupRadius)
+  if (f < 0.21) return sampleArcText(TROPHY_YEAR, cupRadius)
+
   const a = R() * TAU
-  if (f >= 0.68 && f < 0.82) {
+  if (f >= 0.72 && f < 0.84) {
     const side = i % 2 ? 1 : -1
     const b = -1.35 + R() * 2.75
     const q = 0.33 + cos(a) * 0.045
-    return [side * (0.6 + cos(b) * q), 0.66 + sin(b) * q, sin(a) * 0.045, STILL, 0.35]
+    return [side * (0.6 + cos(b) * q), 0.66 + sin(b) * q, sin(a) * 0.045, STILL, 0.26]
   }
-  if (f >= 0.82) {
+  if (f >= 0.84) {
     if (R() < 0.4) {
       const r = 0.46 * sqrt(R())
       return [cos(a) * r, R() < 0.5 ? -0.51 : -0.95, sin(a) * r, STILL, 0.05]
@@ -188,18 +241,19 @@ function trophy(f, i) {
   }
   let y
   let r
-  if (f < 0.52) {
+  if (f < 0.58) {
     const t = R()
     y = -0.05 + t * 1.15
     r = 0.16 + 0.5 * t ** 0.42
-  } else if (f < 0.6) {
+  } else if (f < 0.65) {
     y = 1.1 + (R() - 0.5) * 0.04
     r = 0.66 + (R() - 0.5) * 0.05
   } else {
     y = -0.45 + R() * 0.4
     r = 0.07 + 0.12 * Math.abs(y + 0.25)
   }
-  return [cos(a) * r, y, sin(a) * r, STILL, y > 0.2 && y < 0.75 && sin(a) > 0.75 ? 1 : 0.45]
+  const frontBand = y > 0.18 && y < 0.88 && sin(a) > 0.15
+  return [cos(a) * r, y, sin(a) * r, STILL, f >= 0.58 && f < 0.65 ? 0.62 : frontBand ? 0.06 : 0.24]
 }
 
 const DRONES = Array.from({ length: 15 }, (_, i) => {
