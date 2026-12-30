@@ -87,8 +87,7 @@ export const T = {
     life: {
       names: '螢幕之外',
       tag: '生活',
-      title: <>健身、<br />煮義大利麵</>,
-      body: '離開實驗室和終端機後，靠重訓維持節奏，也喜歡自己下廚煮一盤義大利麵。',
+      title: '健身＆烹飪',
       gymVideo: '張祐瑋在健身房重訓片段',
       shrimpPhoto: '自煮鮮蝦蘑菇番茄義大利麵',
       baconPhoto: '自煮培根起司義大利麵',
@@ -96,7 +95,7 @@ export const T = {
     },
     about: {
       names: '聯絡',
-      title: '有想法就聊聊',
+      title: '歡迎跟我交流！',
       photo: '張祐瑋的大頭照',
       skills: [
         ['台大電機所', '碩士班在學'],
@@ -191,8 +190,7 @@ export const T = {
     life: {
       names: 'Off the clock',
       tag: 'Life',
-      title: 'Lifting and cooking',
-      body: 'Away from the lab and terminal, I train at the gym and cook pasta from scratch.',
+      title: 'Fitness & Cooking',
       gymVideo: 'Thomas Chang training at the gym',
       shrimpPhoto: 'Homemade shrimp and mushroom tomato pasta',
       baconPhoto: 'Homemade bacon and cheese pasta',
@@ -200,7 +198,7 @@ export const T = {
     },
     about: {
       names: 'Contact',
-      title: "Have an idea? Let's talk",
+      title: "Let's connect!",
       photo: 'Portrait of Thomas Chang',
       skills: [
         ['NTU Electrical Engineering', "Master's student"],

@@ -41,7 +41,7 @@ function Project({ id, t, children }) {
       <div>
         <p className="tag">{t.tag}</p>
         <h2>{t.title}</h2>
-        <p>{t.body}</p>
+        {t.body && <p>{t.body}</p>}
         {children}
       </div>
     </section>
