@@ -178,8 +178,8 @@ export function HeroOrbit({ t }) {
     <nav ref={wrapRef} className="hero-orbit" aria-label={t.orbitLabel} data-interactive="1">
       <div ref={stageRef} className="orbit-stage">
         <svg ref={ringRef} className="orbit-ring" viewBox="-100 -100 200 200" aria-hidden="true">
-          <circle cx="0" cy="0" r="99" fill="none" stroke="rgba(246, 239, 236, 0.14)" strokeWidth="0.7" strokeDasharray="2.5 5.5" />
-          <circle cx="0" cy="0" r="91" fill="none" stroke="rgba(255, 90, 60, 0.12)" strokeWidth="0.5" />
+          <circle cx="0" cy="0" r="99" fill="none" stroke="rgba(210, 237, 255, 0.14)" strokeWidth="0.7" strokeDasharray="2.5 5.5" />
+          <circle cx="0" cy="0" r="91" fill="none" stroke="rgba(103, 204, 255, 0.12)" strokeWidth="0.5" />
         </svg>
         {CHAPTERS.map((id, idx) => (
           <a

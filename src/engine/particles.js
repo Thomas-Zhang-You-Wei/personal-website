@@ -41,7 +41,7 @@ precision mediump float;
 varying float vHeat, vAlpha;
 void main() {
   float o = smoothstep(.5, .12, length(gl_PointCoord - .5)) * vAlpha;
-  vec3 c = mix(vec3(.93, .87, .85), vec3(1., .26, .13), smoothstep(.1, .9, vHeat));
+  vec3 c = mix(vec3(.12, .32, 1.), vec3(.55, .96, 1.), vHeat);
   gl_FragColor = vec4(c * o * .78, 1.);
 }`
 
@@ -103,7 +103,7 @@ function build(gl, count) {
   attribute('seed', seeds, 1)
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE)
-  gl.clearColor(12 / 255, 10 / 255, 11 / 255, 1)
+  gl.clearColor(0, 0, 0, 1)
   const uniforms = Object.fromEntries(UNIFORMS.map((n) => [n, gl.getUniformLocation(program, n)]))
   return { positions, heatPairs, attribute, uniforms }
 }

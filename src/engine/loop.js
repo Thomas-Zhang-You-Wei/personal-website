@@ -1,7 +1,8 @@
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export const INK = '#0c0a0b'
-export const PAPER = '#f6efec'
+export const INK = '#030914'
+export const PAPER = '#f0f8ff'
+export const ACCENT = '#82e7ff'
 export const RED = '#ff5a3c'
 export const TAU = Math.PI * 2
 

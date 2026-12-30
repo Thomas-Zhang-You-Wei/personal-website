@@ -235,7 +235,10 @@ export default function App() {
       <canvas ref={canvas} className="field" aria-hidden="true" />
 
       <header className="bar">
-        <a href="#hero">Thomas Chang</a>
+        <a href="#hero">
+          <img src={`${import.meta.env.BASE_URL}tc.svg`} width="26" height="20" alt="" />
+          Thomas Chang
+        </a>
         <button
           type="button"
           className="cmd-trigger"
@@ -267,7 +270,7 @@ export default function App() {
       <main ref={main}>
         <section id="hero">
           <div>
-            <h1>Thomas<br />Chang</h1>
+            <h1>Thomas<br /><span>Chang</span></h1>
             <p className="name" lang="zh-Hant">{t.hero.name}</p>
             <p className="links hero-links">
               <a href={LINKS.github} target="_blank" rel="noreferrer">{ICONS.github}GitHub</a>

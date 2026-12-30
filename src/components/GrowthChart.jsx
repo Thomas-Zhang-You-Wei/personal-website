@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 const files = import.meta.glob('../data/od-run.json', { eager: true, import: 'default' })
 const run = Object.values(files)[0]
 
-const COLORS = ['#ff5a3c', '#3987e5']
+const COLORS = ['#82e7ff', '#3987e5']
 const HEIGHT = 230
 const PAD = { top: 26, right: 12, bottom: 30, left: 34 }
 const MAX_OD = 2.2
