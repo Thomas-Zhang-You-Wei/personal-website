@@ -1,81 +1,42 @@
-# Thomas Chang 個人網站
+# Thomas (Yu-Wei) Chang 張祐瑋
 
-中英雙語的個人履歷網站。粒子隨著捲動變形成每個專案的主題，各段落有可以操作的小互動。
-使用 React 19 與 Vite，粒子以原生 WebGL 繪製，沒有其他執行期套件。
+> **🌐 Personal Website: [https://thomas-zhang-you-wei.github.io/personal-website/](https://thomas-zhang-you-wei.github.io/personal-website/)**
 
-## 接手前先看
+[Live Site](https://thomas-zhang-you-wei.github.io/personal-website/) · [LinkedIn](https://www.linkedin.com/in/yuwei-thomas/) · [GitHub](https://github.com/Thomas-Zhang-You-Wei) · [Email](mailto:aaathomas920411@gmail.com)
 
-給接手的人或 AI。以下是目前的設計決策，改動前先問本人。
+[![Personal Website Preview](./public/og.jpg)](https://thomas-zhang-you-wei.github.io/personal-website/)
 
-- **目的**：展示個人履歷。登入、留言板和後端是舊課程作業，已經移除，不要加回來。
-- **風格**：深色背景、大粒子、紅色是蝦紅素的顏色。這個方向是本人從三個樣本裡挑的。
-- **段落照亮點大小排**（本人的要求；無人機以外的先後可以再討論）：無人機通訊 → RunSpace 得獎 → 生物反應器 → 多 agent 協作 → 迴轉儀 → 蛋白質支架 → 衛星換手 → 聯絡。
-  - 無人機通訊是目前的主力研究，一定在最前面。衛星換手是碩一參與的題目，放後面。
-- **這個 repo 是公開的，push 就等於公開**。公司的實驗數據、未發表的研究結果、合作單位名稱，要本人同意才能放進來。
-- **文案**：用最少的字講完，術語直接用英文。只寫真的做過的事；動畫要標明是示意，實測數據要標明是實測。
-- **程式碼不寫註解**，說明都放在這份 README。
+## About Me
 
-## 檔案分工
+I'm a Master's student in **Electrical Engineering (Master Program of Cybersecurity)** at **National Taiwan University (NTU)**, with a B.S. in **Bio-Industrial Mechatronics Engineering** from NTU. I work across wireless systems simulation, embedded Linux automation, applied AI, and bio-manufacturing.
 
-| 要改什麼 | 檔案 |
-|---|---|
-| 文字與連結 | `src/content.jsx`，改完 `zh` 要同步改 `en` |
-| 段落順序與結構 | `src/App.jsx` 的 `SECTIONS` 和 `<main>` 裡的段落 |
-| 粒子形狀 | `src/engine/shapes.js` |
-| 粒子繪製與捲動變形 | `src/engine/particles.js` |
-| 互動動畫 | `src/engine/toys.js` |
-| 互動的按鈕與說明 | `src/components/Toys.jsx` |
-| 生長曲線圖 | `src/components/GrowthChart.jsx` |
-| 樣式 | `src/index.css` |
-| 圖片、影片、分享預覽圖 | `src/assets/`、`public/` |
+- **Wireless & Systems Research (NTU TONIC Lab)** — Researching **UAV swarm inter-drone communication** and in-flight slot scheduling in **ns-3**; previously worked on **3GPP NTN LEO satellite RACH-less handover** on **OpenAirInterface (OAI) 5G**.
+- **Industry (Space Ark Bio)** — Engineering & Business Development: deploying Raspberry Pi–based **Pioreactor** bioreactor systems, developing plug-in sensing/control modules, and leading cross-domain technical proposals across fermentation and space biomanufacturing.
+- **Awards** — **RunSpace Innovation Challenge 2025 Dual 1st Place** (Implementation & Enterprise Innovation Divisions) + HEX20 Sponsor Award, Team Asta-sense.
+- **Open Source** — Author of [claude-codex-journal](https://github.com/Thomas-Zhang-You-Wei/claude-codex-journal) (peer multi-agent collaboration skill for Claude Code & Codex CLI) and [3D-Clinostat](https://github.com/Thomas-Zhang-You-Wei/3D-Clinostat).
+- **Technical Stack** — C++, Python, Linux, PyTorch, ns-3, OpenAirInterface, Raspberry Pi / Embedded Linux, IoT prototyping.
 
-### 調整段落順序
+*台大電機所資訊安全碩士班在學，大學畢業於台大生物機電工程學系。研究聚焦無人機蜂群通訊（ns-3）與衛星換手（OAI 5G），同時於 Space Ark Bio 負責 Pioreactor 生物反應器系統配置、外掛模組開發與跨域合作開發；2025 RunSpace 太空創新應用競賽實作與企業創新組雙料第一名。*
 
-三個地方要一起改，順序必須一致：
+## About This Site
 
-1. `src/App.jsx` 的 `SECTIONS` 和 `<main>` 裡的段落
-2. `src/engine/shapes.js` 的 `SHAPES`。`x` 是粒子的左右位置，正數在右、負數在左
-3. `src/index.css` 裡 `margin-left: auto` 那行，以及手機版對應的那行。粒子在左邊的段落，文字要靠右
+This repository hosts the source code for my bilingual (**EN / 繁體中文**) interactive personal website:
 
-### 粒子形狀的格式
+- **Stack**: React 19, Vite, plain CSS, and a custom **native WebGL** particle engine (no third-party runtime animation libraries).
+- **Interactive Demos**: Scroll-driven 3D particle morphing paired with hands-on 2D Canvas panels for UAV swarm slot scheduling, multi-agent journal handoff, bioreactor yeast growth, dual-axis clinostat microgravity simulation, and LEO satellite handover.
 
-每個形狀是一個函式，傳入 `f`（0 到 1，這顆粒子屬於形狀的哪個部分）和 `i`（粒子編號），回傳 `[x, y, z, group, heat]`。
-`group` 決定動作：`STILL` 不動、`OUTER` 與 `INNER` 跟著迴轉儀的外框與內框、`BUBBLE` 往上冒、`ORBIT` 繞圈。`heat` 是顏色，0 是白、1 是紅。
-
-### 無人機互動在算什麼
-
-14 台無人機分 7 個時槽。同一個時槽的兩台同時說話，那一輪就聽不到對方。固定時槽時，同樣的兩台每輪都撞在一起；輪流換時槽時，撞過一次就會錯開。連續 3 輪聽不到就畫紅線。這是簡化的示意，不是研究的模擬器。
-
-### 生長曲線的數據
-
-`src/data/od-run.json` 存在時，生物反應器那段會顯示實測的生長曲線；不存在時顯示酵母動畫。
-這個檔案還沒有同意公開，所以列在 `.gitignore`。同意後把那一行從 `.gitignore` 拿掉再 commit。格式：
-
-```json
-{ "stepHours": 0.5, "readings": 0, "totalHours": 0, "units": [[0.4], [0.4]] }
-```
-
-`units` 是兩台反應器各 48 個值，涵蓋前 24 小時。
-
-## 開發
+## Local Development
 
 ```bash
 npm install
 npm run dev
 ```
 
-推送前先跑：
+Build and lint:
 
 ```bash
 npm run lint
-```
-
-```bash
 npm run build
 ```
 
-再用 1280×720 和 390×800 兩種尺寸看過每一段，中英文都要看，確認沒有被切掉或超出畫面。
-
-## 部署
-
-推到 `main` 會自動建置並部署到 GitHub Pages。其他分支不會更新網站。
+Pushes to `main` automatically build and deploy to GitHub Pages via `.github/workflows/deploy.yml`.

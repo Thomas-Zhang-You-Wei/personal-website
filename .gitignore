@@ -1,4 +1,4 @@
-# ── Node / Frontend ───────────────────────────────────────────────────
+# Node / Vite
 node_modules/
 dist/
 dist-ssr/
@@ -10,7 +10,7 @@ lerna-debug.log*
 logs/
 *.log
 
-# ── Editor ────────────────────────────────────────────────────────────
+# Editor / OS
 .vscode/*
 !.vscode/extensions.json
 .idea/
@@ -22,32 +22,9 @@ logs/
 *.sln
 *.sw?
 
-# ── Python ────────────────────────────────────────────────────────────
-__pycache__/
-*.py[cod]
-*.pyo
-*.pyd
-*.egg-info/
-
-# ── 敏感資料：絕對不 commit ──────────────────────────────────────────
-# 環境變數（含 SECRET_KEY、資料庫密碼）
+# Local secrets / keys
 .env
 .env.*
-!.env.example
-
-# 自動產生的 secret key（等同於私鑰）
-backend/.secret_key
-
-# 資料庫（含用戶帳號、密碼 hash、留言內容）
-*.db
-*.sqlite
-*.sqlite3
-
-# 用戶上傳的頭貼（個人資料）
-backend/uploads/*
-!backend/uploads/.gitkeep
-
-# 私鑰 / TLS 憑證
 *.pem
 *.key
 *.p12
@@ -55,14 +32,5 @@ backend/uploads/*
 id_rsa
 id_ed25519
 
-# ── Claude Code 內部目錄 ──────────────────────────────────────────────
-.claude/
-
-# ── 本地分析報告（不需要進 repo）─────────────────────────────────────
-ATTACK_LOG*.md
-TEST_SUMMARY*.md
-SECURITY_AUDIT*.md
-SECURITY_CHECKLIST*.md
-
-# ── 尚未同意公開的實驗數據 ────────────────────────────────────────────
+# Private experimental data (not approved for public release)
 src/data/od-run.json

@@ -89,27 +89,6 @@ function bioreactor(f, i) {
   return [cos(a) * r, -1 + R() * 1.3, sin(a) * r, BUBBLE, 0.25]
 }
 
-function scaffold(f, i) {
-  const u = (R() - 0.5) * 3.2
-  const a = u * 5.2
-  if (f < 0.66) {
-    const w = (R() - 0.5) * 0.34
-    return [cos(a) * 0.52, u + w * 0.8, sin(a) * 0.52, STILL, 0.7 + w * 1.4]
-  }
-  if (f < 0.84) {
-    const k = Math.round(u * 7) / 7
-    const s = R()
-    const r = 0.52 + s * 0.42
-    return [cos(k * 5.2) * r, k + (R() - 0.5) * 0.03, sin(k * 5.2) * r, STILL, s > 0.84 ? 1 : 0.1]
-  }
-  const k = i % 22
-  const h = (TAU / 6) * ((R() * 6) | 0)
-  const e = R()
-  const hx = 0.075 * (cos(h) * (1 - e) + cos(h + TAU / 6) * e)
-  const hy = 0.075 * (sin(h) * (1 - e) + sin(h + TAU / 6) * e)
-  return [cos(k * 0.61) * 1.15 + hx, (k / 22 - 0.5) * 2.9 + hy, sin(k * 0.61) * 1.15, STILL, 0]
-}
-
 function clinostat(f) {
   if (f < 0.34) return [...frame(1.02, 0.12), OUTER, 0.05]
   if (f < 0.62) return [...frame(0.66, 0.1), INNER, 0.45]
@@ -225,9 +204,8 @@ export const SHAPES = [
   { make: bioreactor, x: 0.42, scale: 1.12 },
   { make: journal, x: -0.44, scale: 0.98 },
   { make: clinostat, x: 0.42, scale: 0.98 },
-  { make: scaffold, x: -0.44, scale: 0.95 },
-  { make: handover, x: 0.42, scale: 0.98 },
-  { make: dust, x: -0.3, scale: 1.1 },
+  { make: handover, x: -0.44, scale: 0.98 },
+  { make: dust, x: 0.25, scale: 1.1 },
 ]
 
 export const CLINOSTAT = SHAPES.findIndex(({ make }) => make === clinostat)

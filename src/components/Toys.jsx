@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createGravity, createHandover, createPet, createSwarm, createYeast } from '../engine/toys.js'
+import { createGravity, createHandover, createSwarm, createYeast } from '../engine/toys.js'
 import { setClinoSpeed } from '../engine/clino.js'
 
 export function SwarmToy({ t }) {
@@ -112,17 +112,6 @@ export function YeastToy({ t }) {
         <figcaption>{t.stat(stat.count, stat.red)}</figcaption>
         <button type="button" onClick={() => toy.current.reset()}>{t.action}</button>
       </div>
-    </figure>
-  )
-}
-
-export function PetToy({ t }) {
-  const canvas = useRef(null)
-  useEffect(() => createPet(canvas.current), [])
-  return (
-    <figure className="toy">
-      <canvas ref={canvas} role="img" aria-label={t.canvas} />
-      <figcaption>{t.hint}</figcaption>
     </figure>
   )
 }
