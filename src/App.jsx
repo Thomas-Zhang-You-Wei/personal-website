@@ -101,9 +101,13 @@ export default function App() {
             <p className="first" aria-hidden="true">1st</p>
             <h2>{t.award.title}</h2>
             <p>{t.award.body}</p>
-            <a href={LINKS.runspace} target="_blank" rel="noreferrer">
+            <a className="shot" href={LINKS.runspace} target="_blank" rel="noreferrer">
               <img src={runspacePhoto} alt={t.award.photo} width="1640" height="981" loading="lazy" />
             </a>
+            <p className="links">
+              <a href={LINKS.runspace} target="_blank" rel="noreferrer">{t.award.post}</a>
+              <a href={LINKS.businessweekly} target="_blank" rel="noreferrer">{t.award.press}</a>
+            </p>
           </div>
         </section>
 

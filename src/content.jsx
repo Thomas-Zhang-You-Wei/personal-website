@@ -5,6 +5,7 @@ export const LINKS = {
   journal: 'https://github.com/Thomas-Zhang-You-Wei/claude-codex-journal',
   clinostat: 'https://github.com/Thomas-Zhang-You-Wei/3D-Clinostat',
   runspace: 'https://www.linkedin.com/posts/runspace-innovation-challenge_spacecanary-biosensor-biomanufacturing-activity-7394222414127304705-WTf_',
+  businessweekly: 'https://campaign.businessweekly.com.tw/bw/ad-260923-888',
 }
 
 export const T = {
@@ -84,6 +85,8 @@ export const T = {
       title: <>RunSpace 競賽<br />2025 第一名</>,
       body: '實作與企業創新組，團隊 Asta-sense。',
       photo: 'Asta-sense 團隊在 RunSpace 頒獎典禮上合照',
+      post: 'RunSpace 官方貼文 ↗',
+      press: '商業周刊報導 ↗',
     },
     about: {
       names: '聯絡',
@@ -181,6 +184,8 @@ export const T = {
       title: 'First place, RunSpace Competition 2025',
       body: 'Implementation & Enterprise Innovation Division, team Asta-sense.',
       photo: 'Team Asta-sense at the RunSpace award ceremony',
+      post: 'RunSpace post ↗',
+      press: 'Business Weekly feature ↗',
     },
     about: {
       names: 'Contact',
