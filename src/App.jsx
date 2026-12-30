@@ -167,23 +167,28 @@ export default function App() {
         <Project id="handover" t={t.handover}><HandoverToy t={t.handover} /></Project>
 
         <section id="about">
-          <div>
-            <div className="head">
-              <img className="portrait" src={profilePhoto} alt={t.about.photo} width="400" height="500" loading="lazy" />
-              <h2>{t.about.title}</h2>
+          <div className="about-grid">
+            <div className="about-main">
+              <div className="head">
+                <img className="portrait" src={profilePhoto} alt={t.about.photo} width="400" height="500" loading="lazy" />
+                <h2>{t.about.title}</h2>
+              </div>
+              <p className="links">
+                <a href={email}>Email</a>
+                <a href={LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+                <a href={LINKS.github} target="_blank" rel="noreferrer">GitHub</a>
+              </p>
+              <dl>
+                {t.about.skills.map(([label, detail]) => (
+                  <div key={label}><dt>{label}</dt><dd>{detail}</dd></div>
+                ))}
+              </dl>
+              <p>{t.about.interests}</p>
             </div>
-            <p className="links">
-              <a href={email}>Email</a>
-              <a href={LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
-              <a href={LINKS.github} target="_blank" rel="noreferrer">GitHub</a>
-            </p>
-            <dl>
-              {t.about.skills.map(([label, detail]) => (
-                <div key={label}><dt>{label}</dt><dd>{detail}</dd></div>
-              ))}
-            </dl>
-            <p>{t.about.interests}</p>
-            <footer><q lang="en">Build first, figure it out along the way.</q></footer>
+            <blockquote className="motto" lang="en">
+              <span>Build first,</span>
+              <em>figure it out<br />along the way.</em>
+            </blockquote>
           </div>
         </section>
       </main>

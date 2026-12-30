@@ -171,23 +171,24 @@ function swarm(f, i) {
 }
 
 function journal(f, i) {
-  const w = 0.88
-  const h = 1.48
-  if (f < 0.58) {
-    const p = R() * 2 * (w + h)
-    const j = () => (R() - 0.5) * 0.09
-    let x
-    let y
-    if (p < w) { x = -w / 2 + p; y = h / 2 }
-    else if (p < w + h) { x = w / 2; y = h / 2 - (p - w) }
-    else if (p < 2 * w + h) { x = w / 2 - (p - w - h); y = -h / 2 }
-    else { x = -w / 2; y = -h / 2 + (p - 2 * w - h) }
-    return [x * 1.45 + j(), y * 1.08 + j(), (R() - 0.5) * 0.25, STILL, R() < 0.38 ? 0.92 : 0.14]
-  }
   const a = R() * TAU
-  const rx = 0.9 + R() * 0.65
-  const ry = 1.3 + R() * 0.55
-  return [cos(a) * rx, sin(a) * ry, (R() - 0.5) * 0.7, ORBIT, i % 4 === 0 ? 0.9 : 0.1]
+  if (f < 0.65) {
+    const r = 1.08 + (R() ** 1.4) * 0.65
+    const y = (R() - 0.5) * 2.5
+    return [cos(a) * r, y, sin(a) * r * 0.75, ORBIT, i % 3 === 0 ? 0.92 : 0.12]
+  }
+  const ring = i % 2
+  const r = 1.38 + ring * 0.28 + (R() - 0.5) * 0.12
+  const tilt = ring ? 0.55 : -0.55
+  const x = cos(a) * r
+  const y = (R() - 0.5) * 0.12
+  return [
+    x * cos(tilt) - y * sin(tilt),
+    x * sin(tilt) + y * cos(tilt),
+    sin(a) * r,
+    ORBIT,
+    ring ? 0.95 : 0.15,
+  ]
 }
 
 function dust() {
@@ -201,7 +202,7 @@ export const SHAPES = [
   { make: swarm, x: 0.54, scale: 0.92 },
   { make: trophy, x: -0.56, scale: 0.9 },
   { make: bioreactor, x: 0.55, scale: 0.94 },
-  { make: journal, x: -0.46, scale: 0.92 },
+  { make: journal, x: -0.42, scale: 0.92 },
   { make: clinostat, x: 0.55, scale: 0.86 },
   { make: handover, x: -0.55, scale: 0.86 },
   { make: dust, x: 0.28, scale: 1.05 },
