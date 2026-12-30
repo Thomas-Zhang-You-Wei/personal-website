@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import heroPortrait from '../assets/hero-portrait.jpg'
 import podcastPhoto from '../assets/runspace-podcast.jpg'
 import spaceCanaryPhoto from '../assets/space-canary-hw.jpg'
 import runspacePhoto from '../assets/runspace.jpg'
@@ -20,6 +21,7 @@ const CARDS = [
 export function HeroOrbit({ t }) {
   const wrapRef = useRef(null)
   const stageRef = useRef(null)
+  const coreRef = useRef(null)
   const ringRef = useRef(null)
   const itemsRef = useRef([])
   const pausedRef = useRef(false)
@@ -27,8 +29,9 @@ export function HeroOrbit({ t }) {
   useEffect(() => {
     const wrap = wrapRef.current
     const stage = stageRef.current
+    const core = coreRef.current
     const ring = ringRef.current
-    if (!wrap || !stage || !ring) return
+    if (!wrap || !stage || !core || !ring) return
 
     const still = reducedMotion()
     let angle = -Math.PI / 3
@@ -48,15 +51,18 @@ export function HeroOrbit({ t }) {
       cy = (0.5 - (narrow ? 0.4 : 0.08) * 0.5) * h
       const uScale = 1.2 * (narrow ? Math.min(0.62, (w / h) * 1.15) : 0.9 * Math.min(1, w / h / 1.45))
       const sphereR = (uScale * 2.1 / 4.6) * (h / 2)
+      const coreD = sphereR * (narrow ? 1.42 : 1.48)
       const base = narrow
-        ? Math.min(sphereR * 1.38, cx - 34, w - 44 - cx, cy - 88)
-        : Math.min(sphereR * 1.44, cx - 640, w - 152 - cx, cy - 108, h - 76 - cy)
-      const r = Math.max(narrow ? 122 : 184, base)
-      rx = r * (narrow ? 1.04 : 1.06)
-      ry = r * (narrow ? 1.04 : 1.06)
+        ? Math.min(sphereR * 1.38, cx - 44, w - 54 - cx, cy - 92)
+        : Math.min(sphereR * 1.42, cx - 645, w - 165 - cx, cy - 112, h - 82 - cy)
+      const r = Math.max(narrow ? 118 : 190, base)
+      rx = r * (narrow ? 1.04 : 1.05)
+      ry = r * (narrow ? 1.02 : 1.08)
 
       stage.style.left = `${cx.toFixed(1)}px`
       stage.style.top = `${cy.toFixed(1)}px`
+      core.style.width = `${coreD.toFixed(1)}px`
+      core.style.height = `${coreD.toFixed(1)}px`
       ring.style.width = `${(rx * 2.04).toFixed(1)}px`
       ring.style.height = `${(ry * 2.04).toFixed(1)}px`
     }
@@ -134,6 +140,9 @@ export function HeroOrbit({ t }) {
           <ellipse cx="0" cy="0" rx="104" ry="74" transform="rotate(-18)" fill="none" stroke="rgba(130, 231, 255, 0.12)" strokeWidth="0.55" />
           <ellipse cx="0" cy="0" rx="104" ry="70" transform="rotate(24)" fill="none" stroke="rgba(188, 226, 255, 0.09)" strokeWidth="0.5" />
         </svg>
+        <div ref={coreRef} className="orbit-core">
+          <img src={heroPortrait} alt={t.about.photo} width="776" height="960" />
+        </div>
         {CARDS.map((card, idx) => (
           <a
             key={card.key}
