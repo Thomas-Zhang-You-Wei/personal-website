@@ -38,7 +38,7 @@ button:hover, .links a:hover, .cta { background: var(--red); border-color: var(-
 main { position: relative; }
 section { min-height: 125vh; padding: 92px max(6vw, 20px) 10vh; display: flex; align-items: center; scroll-margin-top: -10vh; }
 section > div { width: 100%; max-width: clamp(500px, 48vw, 620px); }
-#award > div, #handover > div { margin-left: auto; margin-right: 3vw; }
+#award > div, #clinostat > div, #life > div { margin-left: auto; margin-right: 3vw; }
 #journal > div { max-width: 1180px; margin-inline: auto; }
 h2 { font: 700 clamp(32px, min(4vw, 6.6svh), 54px)/1.2 var(--text); margin-bottom: 16px; text-wrap: balance; }
 :lang(en) h2 { font: 600 clamp(25px, min(2.9vw, 4.6svh), 40px)/1.22 var(--display); letter-spacing: -.03em; }
@@ -154,7 +154,7 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
 
 @media (max-width: 859px) {
   section, #about { min-height: 0; padding: 56svh 0 14svh; scroll-margin-top: 0; }
-  section > div, #award > div, #journal > div, #handover > div, #about > div { max-width: none; margin: 0; padding: 70px 34px 24px 20px; background: linear-gradient(#0c0a0b00, #0c0a0be0 80px, #0c0a0be0 90%, #0c0a0b00); }
+  section > div, #award > div, #clinostat > div, #journal > div, #life > div, #about > div { max-width: none; margin: 0; padding: 70px 34px 24px 20px; background: linear-gradient(#0c0a0b00, #0c0a0be0 80px, #0c0a0be0 90%, #0c0a0b00); }
   #journal { padding-top: 26svh; }
   .journal-stage { grid-template-columns: 1fr; gap: 22px; }
   .stage-copy { order: -1; }
