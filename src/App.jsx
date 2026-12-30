@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import profilePhoto from './assets/profile.jpg'
 import runspacePhoto from './assets/runspace.jpg'
+import runspaceSoloPhoto from './assets/runspace-solo.jpg'
 import spaceCanaryPhoto from './assets/space-canary-hw.jpg'
 import podcastPhoto from './assets/runspace-podcast.jpg'
 import labPhoto from './assets/lab-astaxanthin.jpg'
@@ -283,18 +284,22 @@ export default function App() {
             <p className="first" aria-hidden="true">1st</p>
             <h2>{t.award.title}</h2>
             <p>{t.award.body}</p>
-            <div className="bento">
-              <a className="shot" href={LINKS.runspace} target="_blank" rel="noreferrer">
-                <img src={runspacePhoto} alt={t.award.photo} width="1640" height="981" loading="lazy" />
+            <div className="bento award-bento">
+              <a className="shot tall solo" href={LINKS.runspace} target="_blank" rel="noreferrer">
+                <img src={runspaceSoloPhoto} alt={t.award.soloPhoto} width="960" height="1069" loading="lazy" />
                 <span>{t.award.labels[0]}</span>
               </a>
-              <figure className="shot tall">
-                <img src={spaceCanaryPhoto} alt={t.award.hwPhoto} width="960" height="1280" loading="lazy" />
+              <figure className="shot wide">
+                <img src={runspacePhoto} alt={t.award.photo} width="1640" height="981" loading="lazy" />
                 <figcaption>{t.award.labels[1]}</figcaption>
               </figure>
               <figure className="shot">
-                <img src={podcastPhoto} alt={t.award.podcastPhoto} width="960" height="540" loading="lazy" />
+                <img src={spaceCanaryPhoto} alt={t.award.hwPhoto} width="960" height="1280" loading="lazy" />
                 <figcaption>{t.award.labels[2]}</figcaption>
+              </figure>
+              <figure className="shot">
+                <img src={podcastPhoto} alt={t.award.podcastPhoto} width="960" height="540" loading="lazy" />
+                <figcaption>{t.award.labels[3]}</figcaption>
               </figure>
             </div>
             <p className="links">
