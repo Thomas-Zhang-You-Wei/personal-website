@@ -63,3 +63,6 @@ ATTACK_LOG*.md
 TEST_SUMMARY*.md
 SECURITY_AUDIT*.md
 SECURITY_CHECKLIST*.md
+
+# ── 尚未同意公開的實驗數據 ────────────────────────────────────────────
+src/data/od-run.json

@@ -1,9 +1,6 @@
-// Point generators for the particle field. Each takes f (0..1, which part of the
-// shape the particle belongs to) and i (its index) and returns
-// [x, y, z, group, heat]. Heat runs from 0 (white) to 1 (astaxanthin red).
 export const STILL = 0
-export const OUTER = 1 // clinostat outer frame
-export const INNER = 2 // clinostat inner frame
+export const OUTER = 1
+export const INNER = 2
 export const BUBBLE = 3
 export const ORBIT = 4
 
@@ -86,7 +83,7 @@ function bioreactor(f, i) {
   if (f < 0.51) return [(i % 2 ? 0.25 : -0.3) + cos(a) * 0.035, 1.2 + R() * 0.55, sin(a) * 0.035, STILL, 0.2]
   const r = sqrt(R()) * 0.57
   if (f < 0.9) {
-    const surface = 0.32 - 0.3 * Math.exp(-r * r * 14) // stirring vortex
+    const surface = 0.32 - 0.3 * Math.exp(-r * r * 14)
     return [cos(a) * r, -1 + R() ** 0.8 * (surface + 1), sin(a) * r, STILL, 0.75 + R() * 0.25]
   }
   return [cos(a) * r, -1 + R() * 1.3, sin(a) * r, BUBBLE, 0.25]
@@ -105,7 +102,7 @@ function scaffold(f, i) {
     const r = 0.52 + s * 0.42
     return [cos(k * 5.2) * r, k + (R() - 0.5) * 0.03, sin(k * 5.2) * r, STILL, s > 0.84 ? 1 : 0.1]
   }
-  const k = i % 22 // loose PET rings around the helix
+  const k = i % 22
   const h = (TAU / 6) * ((R() * 6) | 0)
   const e = R()
   const hx = 0.075 * (cos(h) * (1 - e) + cos(h + TAU / 6) * e)
@@ -163,19 +160,74 @@ function trophy(f, i) {
   return [cos(a) * r, y, sin(a) * r, STILL, y > 0.2 && y < 0.75 && sin(a) > 0.75 ? 1 : 0.45]
 }
 
+const DRONES = Array.from({ length: 15 }, (_, i) => {
+  const a = i * 2.4
+  const r = 0.36 * sqrt(i)
+  return [cos(a) * r, sin(i * 1.9) * 0.62, sin(a) * r * 0.8]
+})
+const LINKS = DRONES.flatMap((p, i) =>
+  DRONES.slice(i + 1).filter((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.85).map((q) => [p, q]))
+
+function swarm(f, i) {
+  if (f < 0.2) {
+    const k = i % LINKS.length
+    const [p, q] = LINKS[k]
+    const t = R()
+    return [...p.map((v, axis) => v + (q[axis] - v) * t), STILL, k % 5 === 0 ? 1 : 0.15]
+  }
+  const [x, y, z] = DRONES[i % DRONES.length]
+  const sx = sign()
+  const sz = sign()
+  if (f < 0.72) {
+    const a = R() * TAU
+    const r = 0.095 * (R() < 0.6 ? 1 : sqrt(R()))
+    return [x + sx * 0.14 + cos(a) * r, y + 0.03 + (R() - 0.5) * 0.012, z + sz * 0.14 + sin(a) * r, STILL, 0.1]
+  }
+  if (f < 0.84) {
+    const t = R() * 0.14
+    return [x + sx * t, y, z + sz * t, STILL, 0.1]
+  }
+  const p = box(0.12, 0.06, 0.12)
+  return [x + p[0], y + p[1], z + p[2], STILL, 0.95]
+}
+
+function journal(f, i) {
+  if (f < 0.44) {
+    const side = i % 2 ? 1 : -1
+    const y = 1 - 2 * R()
+    const a = R() * TAU
+    const r = sqrt(1 - y * y) * 0.42
+    return [side * 1.12 + cos(a) * r, 0.5 + y * 0.42, sin(a) * r, STILL, side > 0 ? 0.95 : 0.05]
+  }
+  if (f < 0.84) {
+    const page = i % 7
+    const edge = R() < 0.45
+    const u = edge ? sign() * 0.5 : R() - 0.5
+    const w = R() - 0.5
+    const line = Math.round(w * 9) / 9
+    return [u * 0.95, -0.95 + page * 0.2, (edge ? w : line) * 0.75, STILL, page === 6 ? 0.9 : 0.12]
+  }
+  const side = i % 2 ? 1 : -1
+  const t = R()
+  return [side * (1.12 - 0.85 * t), 0.35 + sin(t * PI) * 0.35 - t * 0.05, (R() - 0.5) * 0.05, STILL, side > 0 ? 0.8 : 0.1]
+}
+
 function dust() {
   const a = R() * TAU
   const r = 0.5 + sqrt(R()) * 3.2
   return [cos(a) * r, -0.75 + (R() - 0.5) * 0.5 * (1 + sin(a * 2 + r * 2)), sin(a) * r, ORBIT, R() < 0.12 ? 0.9 : 0.05]
 }
 
-// One per page section, in order. x is the horizontal offset on wide screens.
 export const SHAPES = [
   { make: planet, x: 0.42, scale: 1.25 },
+  { make: swarm, x: 0.42, scale: 1.08 },
+  { make: trophy, x: -0.44, scale: 1.08 },
+  { make: bioreactor, x: 0.42, scale: 1.12 },
+  { make: journal, x: -0.44, scale: 0.98 },
+  { make: clinostat, x: 0.42, scale: 0.98 },
+  { make: scaffold, x: -0.44, scale: 0.95 },
   { make: handover, x: 0.42, scale: 0.98 },
-  { make: bioreactor, x: -0.44, scale: 1.12 },
-  { make: scaffold, x: 0.42, scale: 0.95 },
-  { make: clinostat, x: -0.44, scale: 0.98 },
-  { make: trophy, x: 0.42, scale: 1.08 },
   { make: dust, x: -0.3, scale: 1.1 },
 ]
+
+export const CLINOSTAT = SHAPES.findIndex(({ make }) => make === clinostat)

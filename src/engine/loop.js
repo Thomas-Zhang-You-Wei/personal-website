@@ -24,7 +24,6 @@ export const pointIn = (canvas, event) => {
   return [event.clientX - box.left, event.clientY - box.top]
 }
 
-// Runs step(ctx, width, height, dt, time) every frame while the canvas is on screen.
 export function startLoop(canvas, step) {
   const x = canvas.getContext('2d')
   const speed = reducedMotion() ? 0.35 : 1
@@ -50,7 +49,8 @@ export function startLoop(canvas, step) {
     x.lineCap = x.lineJoin = 'round'
   })
   resize.observe(canvas)
-  const visible = new IntersectionObserver(([entry]) => {
+  const visible = new IntersectionObserver((entries) => {
+    const entry = entries.at(-1)
     if (entry.isIntersecting === running) return
     running = entry.isIntersecting
     cancelAnimationFrame(raf)

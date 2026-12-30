@@ -1,5 +1,3 @@
-// Shared state of the clinostat: the sliders set the speeds, the particle field
-// turns with the angles, and the gravity toy reads the result.
 export const clino = { outer: 0.5, inner: 0.3, outerSpeed: 1.9, innerSpeed: 3, sum: [0, 0, 0], samples: 0, trail: [] }
 
 const STEPS = 6
@@ -14,7 +12,6 @@ export function stepClino(dt) {
   for (let k = 0; k < STEPS; k++) {
     clino.outer += (clino.outerSpeed * dt) / STEPS
     clino.inner += (clino.innerSpeed * dt) / STEPS
-    // Direction of gravity as seen from the sample
     const g = [
       Math.sin(clino.outer) * Math.sin(clino.inner),
       -Math.cos(clino.outer),

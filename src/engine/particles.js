@@ -1,9 +1,9 @@
-import { SHAPES } from './shapes.js'
+import { CLINOSTAT, SHAPES } from './shapes.js'
 import { clino, stepClino } from './clino.js'
 import { reducedMotion } from './loop.js'
 
 const VERTEX = `
-attribute vec4 a, b;          // position + motion group in the current and next shape
+attribute vec4 a, b;
 attribute vec2 heat;
 attribute float seed;
 uniform float morph, time, pointPx, aspect, yaw, pitch, scale;
@@ -67,7 +67,6 @@ function build(gl, count) {
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
     return buffer
   }
-  // Shuffled so that drawing only the first part of the buffer still shows whole shapes
   const order = Uint32Array.from({ length: count }, (_, i) => i)
   for (let i = count - 1; i > 0; i--) {
     const j = (Math.random() * (i + 1)) | 0
@@ -109,19 +108,17 @@ function build(gl, count) {
   return { positions, heatPairs, attribute, uniforms }
 }
 
-// Draws the particle field and morphs it as the given sections scroll by.
-// Calls onSection(index) when another section becomes current. Returns a cleanup function.
 export function startParticles(canvas, sections, onSection) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' })
   const still = reducedMotion()
   const phone = Math.min(innerWidth, innerHeight) < 600
   const count = phone ? 11000 : 22000
   let scene = gl && build(gl, count)
-  let quality = 1 // drops once or twice if the device can't keep up
+  let quality = 1
   let width = 0
   let height = 0
   let dpr = 1
-  let holds = [] // per section: the scroll range in which its shape is fully formed
+  let holds = []
   let current = -1
   let position = null
   let last = 0
@@ -134,7 +131,6 @@ export function startParticles(canvas, sections, onSection) {
   const measure = () => {
     width = innerWidth
     height = innerHeight
-    // On phones the text scrolls past the shape, so it holds for the whole section
     const share = width < 860 ? 1 : 0.35
     holds = sections.map((s) => {
       const slack = Math.max(0, s.offsetHeight - height) / 2
@@ -159,7 +155,7 @@ export function startParticles(canvas, sections, onSection) {
   }
 
   const watchSpeed = (dt) => {
-    if (dt > 0.2) return // a tab switch, not a slow device
+    if (dt > 0.2) return
     slow = dt > 0.028 ? slow + 1 : Math.max(0, slow - 1)
     if (slow > 45 && quality > 0.4) {
       quality *= 0.62
@@ -178,10 +174,10 @@ export function startParticles(canvas, sections, onSection) {
       current = Math.round(target)
       onSection(current)
     }
+    if (Math.abs(target - CLINOSTAT) < 1) stepClino(dt)
     if (!scene) return
     watchSpeed(raw)
     if (!still) time += dt
-    if (Math.abs(target - 4) < 1) stepClino(dt)
 
     position = position === null || still ? target : position + (target - position) * (1 - Math.exp(-dt * 6))
     const i = Math.min(SHAPES.length - 2, Math.floor(position))

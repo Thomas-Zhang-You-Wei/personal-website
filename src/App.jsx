@@ -4,16 +4,22 @@ import runspacePhoto from './assets/runspace.jpg'
 import { LINKS, T } from './content.jsx'
 import { startParticles } from './engine/particles.js'
 import { reducedMotion } from './engine/loop.js'
-import { ClinostatToy, HandoverToy, PetToy, YeastToy } from './components/Toys.jsx'
+import { GrowthChart } from './components/GrowthChart.jsx'
+import { ClinostatToy, HandoverToy, JournalToy, PetToy, SwarmToy, YeastToy } from './components/Toys.jsx'
 
-// Same order as SHAPES in engine/shapes.js: each section has its own particle shape
-const SECTIONS = ['hero', 'handover', 'bioreactor', 'pet', 'clinostat', 'award', 'about']
+const SECTIONS = ['hero', 'uav', 'award', 'bioreactor', 'journal', 'clinostat', 'pet', 'handover', 'about']
+
+const savedLang = () => {
+  try {
+    return localStorage.getItem('lang')
+  } catch {
+    return null
+  }
+}
 
 const initialLang = () => {
-  try {
-    const saved = localStorage.getItem('lang')
-    if (saved === 'en' || saved === 'zh') return saved
-  } catch { /* storage unavailable */ }
+  const saved = savedLang()
+  if (saved === 'en' || saved === 'zh') return saved
   return navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en'
 }
 
@@ -37,7 +43,6 @@ export default function App() {
   const main = useRef(null)
   const t = T[lang]
 
-  // The sections don't exist yet when the browser looks for the #section in the URL
   useEffect(() => {
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
   }, [])
@@ -46,7 +51,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'
-    try { localStorage.setItem('lang', lang) } catch { /* storage unavailable */ }
+    try { localStorage.setItem('lang', lang) } catch { return }
   }, [lang])
 
   const email = `mailto:${LINKS.email}?subject=${encodeURIComponent(t.emailSubject)}&body=${encodeURIComponent(t.emailBody)}`
@@ -79,16 +84,7 @@ export default function App() {
           </div>
         </section>
 
-        <Project id="handover" t={t.handover}><HandoverToy t={t.handover} /></Project>
-        <Project id="bioreactor" t={t.bioreactor}><YeastToy t={t.bioreactor} /></Project>
-        <Project id="pet" t={t.pet}><PetToy t={t.pet} /></Project>
-        <Project id="clinostat" t={t.clinostat}>
-          <div className="pair">
-            <ClinostatToy t={t.clinostat} />
-            <video src={`${import.meta.env.BASE_URL}clinostat.mp4`} aria-label={t.clinostat.video}
-              autoPlay={!still} controls={still} loop muted playsInline />
-          </div>
-        </Project>
+        <Project id="uav" t={t.uav}><SwarmToy t={t.uav} /></Project>
 
         <section id="award">
           <div>
@@ -100,6 +96,23 @@ export default function App() {
             </a>
           </div>
         </section>
+
+        <Project id="bioreactor" t={t.bioreactor}>
+          <GrowthChart t={t.bioreactor} fallback={<YeastToy t={t.bioreactor} />} />
+        </Project>
+        <Project id="journal" t={t.journal}>
+          <JournalToy t={t.journal} />
+          <p className="links"><a href={LINKS.journal} target="_blank" rel="noreferrer">{t.journal.repo}</a></p>
+        </Project>
+        <Project id="clinostat" t={t.clinostat}>
+          <div className="pair">
+            <ClinostatToy t={t.clinostat} />
+            <video src={`${import.meta.env.BASE_URL}clinostat.mp4`} aria-label={t.clinostat.video}
+              autoPlay={!still} controls={still} loop muted playsInline />
+          </div>
+        </Project>
+        <Project id="pet" t={t.pet}><PetToy t={t.pet} /></Project>
+        <Project id="handover" t={t.handover}><HandoverToy t={t.handover} /></Project>
 
         <section id="about">
           <div>
