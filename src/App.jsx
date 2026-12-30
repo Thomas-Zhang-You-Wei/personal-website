@@ -212,7 +212,7 @@ export default function App() {
         id: 'ext-clinostat',
         label: t.cmd.openExternal('3D-Clinostat'),
         hint: 'REPO',
-        keywords: 'clinostat microgravity hardware 迴轉儀 微重力',
+        keywords: 'clinostat microgravity hardware 微重力',
         run: () => openUrl(LINKS.clinostat),
       },
       {
@@ -301,8 +301,16 @@ export default function App() {
         </section>
 
         <Project id="bioreactor" t={t.bioreactor}>
-          <div className="duo">
-            <figure className="shot">
+          <div className="bento vid-bento">
+            <figure className="shot tall">
+              <video
+                src={`${import.meta.env.BASE_URL}pioreactor.mp4`}
+                aria-label={t.bioreactor.video}
+                autoPlay={!still} controls={still} loop muted playsInline
+              />
+              <figcaption>{t.bioreactor.videoLabel}</figcaption>
+            </figure>
+            <figure className="shot lab">
               <img src={labPhoto} alt={t.bioreactor.labPhoto} width="960" height="1280" loading="lazy" />
             </figure>
             <figure className="shot hw">
@@ -339,7 +347,7 @@ export default function App() {
         </section>
         <Project id="handover" t={t.handover}><HandoverToy t={t.handover} /></Project>
         <Project id="life" t={t.life}>
-          <div className="bento life-bento">
+          <div className="bento vid-bento">
             <figure className="shot tall">
               <video
                 src={`${import.meta.env.BASE_URL}gym.mp4`}
