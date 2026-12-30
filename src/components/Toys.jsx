@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { createHandover, createSwarm } from '../engine/toys.js'
+import { createRover, createSwarm } from '../engine/toys.js'
 import { reducedMotion } from '../engine/loop.js'
 
 export function SwarmToy({ t }) {
@@ -35,37 +35,44 @@ export function SwarmToy({ t }) {
   )
 }
 
-export function HandoverToy({ t }) {
+export function RoverToy({ t, photo }) {
   const canvas = useRef(null)
   const toy = useRef(null)
-  const [lost, setLost] = useState(0)
-  const [rachless, setRachless] = useState(true)
+  const [maze, setMaze] = useState(false)
+  const [readout, setReadout] = useState({ mode: 'line', irL: true, irR: true, cm: 28 })
 
   useEffect(() => {
-    toy.current = createHandover(canvas.current, setLost)
+    toy.current = createRover(canvas.current, setReadout)
     return () => toy.current.destroy()
   }, [])
 
   const choose = (value) => {
-    setRachless(value)
-    toy.current.setRachless(value)
+    setMaze(value)
+    toy.current.setMaze(value)
   }
 
   return (
-    <figure className="toy">
-      <canvas ref={canvas} role="img" aria-label={t.canvas} />
-      <figcaption>{t.lost(lost.toFixed(1))}</figcaption>
-      <div className="controls">
-        <button type="button" onClick={() => toy.current.handOver()}>{t.action}</button>
-        <div className="segment" role="group" aria-label={t.modeLabel}>
-          {[false, true].map((value) => (
-            <button key={String(value)} type="button" aria-pressed={rachless === value} onClick={() => choose(value)}>
-              {t.modes[Number(value)]}
-            </button>
-          ))}
+    <div className="rover-grid">
+      <figure className="toy">
+        <canvas ref={canvas} role="img" aria-label={t.canvas} />
+        <figcaption>
+          {readout.mode === 'maze' ? t.statMaze(readout.cm) : t.statLine(readout.irL, readout.irR)}
+        </figcaption>
+        <div className="controls">
+          <div className="segment" role="group" aria-label={t.modeLabel}>
+            {[false, true].map((value) => (
+              <button key={String(value)} type="button" aria-pressed={maze === value} onClick={() => choose(value)}>
+                {t.modes[Number(value)]}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-    </figure>
+      </figure>
+      <figure className="shot rover-hw">
+        <img src={photo} alt={t.hwPhoto} width="960" height="980" loading="lazy" />
+        <figcaption>{t.hwLabel}</figcaption>
+      </figure>
+    </div>
   )
 }
 

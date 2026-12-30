@@ -122,6 +122,10 @@ h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.0
 .toy canvas { display: block; width: 100%; height: clamp(190px, 33svh, 290px); touch-action: pan-y; cursor: pointer; }
 .toy figcaption { font-size: 14px; line-height: 1.5; color: var(--soft); font-variant-numeric: tabular-nums; }
 .toy canvas.tall { height: clamp(220px, 31svh, 330px); }
+.rover-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; margin-top: 20px; align-items: stretch; }
+.rover-grid .toy { margin-top: 0; display: flex; flex-direction: column; }
+.rover-grid .toy canvas { height: clamp(180px, 27svh, 230px); }
+.rover-hw img { object-position: 50% 52%; }
 .journal-stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 480px); gap: clamp(28px, 5vw, 72px); align-items: center; }
 .stage-media { display: grid; place-items: center; }
 .stage-media video {
@@ -262,6 +266,8 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
   .toy { margin-top: 16px; }
   .toy canvas { height: clamp(160px, 27svh, 230px); }
   .toy canvas.tall { height: clamp(190px, 28svh, 250px); }
+  .rover-grid { margin-top: 14px; }
+  .rover-grid .toy canvas { height: clamp(150px, 23svh, 195px); }
   .stage-media video { width: min(100%, 325px); max-height: 80svh; }
   #award .first { margin-bottom: 10px; }
   .bento { grid-template-rows: 148px 128px; margin-top: 12px; }
@@ -307,6 +313,8 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
   .bento { grid-template-columns: 1fr 1fr; grid-template-rows: 195px 155px; }
   .bento.vid-bento { grid-template-rows: 260px 160px; }
   .bento > a.shot, .bento.vid-bento .tall { grid-column: 1 / -1; }
+  .rover-grid { grid-template-columns: 1fr; }
+  .rover-hw { height: 220px; }
   .bento .tall { grid-row: auto; }
   .duo { grid-template-columns: 1fr 1fr; height: 230px; }
   .duo .shot { height: 100%; }

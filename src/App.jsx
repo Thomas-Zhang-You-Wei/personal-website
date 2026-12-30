@@ -7,15 +7,16 @@ import labPhoto from './assets/lab-astaxanthin.jpg'
 import pioreactorPhoto from './assets/pioreactor-hw.jpg'
 import pastaShrimpPhoto from './assets/pasta-shrimp.jpg'
 import pastaBaconPhoto from './assets/pasta-bacon.jpg'
+import roverPhoto from './assets/rover-hw.jpg'
 import { LINKS, RAIL, T } from './content.jsx'
 import { startParticles } from './engine/particles.js'
 import { reducedMotion } from './engine/loop.js'
 import { CommandPalette } from './components/CommandPalette.jsx'
 import { GrowthChart } from './components/GrowthChart.jsx'
 import { HeroOrbit } from './components/HeroOrbit.jsx'
-import { HandoverToy, JournalStage, SwarmToy } from './components/Toys.jsx'
+import { JournalStage, RoverToy, SwarmToy } from './components/Toys.jsx'
 
-const SECTIONS = ['hero', 'uav', 'award', 'bioreactor', 'clinostat', 'journal', 'handover', 'life', 'about']
+const SECTIONS = ['hero', 'uav', 'award', 'bioreactor', 'clinostat', 'journal', 'rover', 'life', 'about']
 const MAGNET = '.cta, .links a, .links button'
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.userAgent)
 
@@ -348,7 +349,7 @@ export default function App() {
         <section id="journal">
           <JournalStage t={t.journal} repoUrl={LINKS.journal} />
         </section>
-        <Project id="handover" t={t.handover}><HandoverToy t={t.handover} /></Project>
+        <Project id="rover" t={t.rover}><RoverToy t={t.rover} photo={roverPhoto} /></Project>
         <Project id="life" t={t.life}>
           <div className="bento vid-bento">
             <figure className="shot tall">

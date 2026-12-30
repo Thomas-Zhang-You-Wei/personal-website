@@ -6,8 +6,8 @@ Architecture and editing conventions for maintainers and AI assistants working o
 
 - **Purpose**: Bilingual (EN / 繁體中文) personal portfolio and resume site. Static frontend only — no backend, login, or guestbook.
 - **Visual Direction**: Dark background (`#0c0a0b`), large native WebGL particle cloud, astaxanthin red (`#ff5a3c`) accent.
-- **Section Order**: Hero → UAV Swarm (`uav`) → RunSpace Award (`award`) → Bioreactor (`bioreactor`) → Clinostat (`clinostat`) → Multi-Agent Collaboration (`journal`) → Satellite Handover (`handover`) → Off the Clock (`life`) → Contact (`about`).
-  - UAV swarm communication is the primary ongoing research and stays first; satellite handover is first-year research and stays toward the end.
+- **Section Order**: Hero → UAV Swarm (`uav`) → RunSpace Award (`award`) → Bioreactor (`bioreactor`) → Clinostat (`clinostat`) → Multi-Agent Collaboration (`journal`) → Autonomous Arduino Rover (`rover`) → Off the Clock (`life`) → Contact (`about`).
+  - UAV swarm communication is the primary ongoing research and stays first; the undergraduate mechatronics rover sits toward the end.
 - **Public Repository Discipline**: Pushing to this repository publishes publicly. Never commit private company experimental data, unpublished research metrics, or partner names without explicit approval.
 - **Copy Style**: Concise copy, keep technical terms in English, and only claim real work. Avoid redundant inline code comments; document architecture here.
 

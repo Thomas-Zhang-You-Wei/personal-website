@@ -41,31 +41,94 @@ function planet(f, i) {
   ]
 }
 
-function handover(f, i) {
-  const k = i % 3
-  const satX = [-1.05, 0, 1.05][k]
-  const satY = [0.92, 1.16, 0.92][k]
-  if (f < 0.4) {
-    const x = (R() - 0.5) * 3.3
-    const z = (R() - 0.5) * 1.7
-    return [x, -0.75 - x * x * 0.13 - z * z * 0.13 + (R() < 0.12 ? R() * 0.09 : 0), z, STILL, 0.05]
-  }
-  if (f < 0.63) {
-    let p = box(0.17, 0.2, 0.17)
-    if (R() > 0.35) {
-      p = box(0.34, 0.015, 0.2)
-      p[0] = Math.round((p[0] + sign() * 0.32) * 26) / 26
+function rover(f, i) {
+  const a = R() * TAU
+  const sx = i % 2 ? 1 : -1
+  const sz = ((i >> 1) % 2) ? 1 : -1
+  let x
+  let y
+  let z
+  let heat = 0.08
+
+  if (f < 0.28) {
+    const wx = sx * 0.56
+    const wz = sz * 0.44
+    const wy = -0.22
+    if (R() < 0.6) {
+      x = wx + (R() - 0.5) * 0.18
+      y = wy + cos(a) * 0.23
+      z = wz + sin(a) * 0.23
+      heat = 0.08
+    } else {
+      const r = sqrt(R()) * 0.22
+      x = wx + sign() * 0.09
+      y = wy + cos(a) * r
+      z = wz + sin(a) * r
+      heat = r < 0.08 ? 0.9 : 0.14
     }
-    return [satX + p[0], satY + p[1], p[2], STILL, k === 1 ? 0.95 : 0.15]
+  } else if (f < 0.52) {
+    const edge = R() < 0.55
+    if (edge) {
+      if (R() < 0.5) {
+        x = (R() - 0.5) * 0.86
+        z = sign() * 0.64 + (R() - 0.5) * 0.04
+      } else {
+        x = sign() * 0.43 + (R() - 0.5) * 0.04
+        z = (R() - 0.5) * 1.28
+      }
+      y = -0.1 + (R() - 0.5) * 0.11
+      heat = 0.1
+    } else {
+      x = (R() - 0.5) * 0.82
+      y = -0.05 + (R() - 0.5) * 0.04
+      z = (R() - 0.5) * 1.22
+      heat = 0.06
+    }
+  } else if (f < 0.68) {
+    if (R() < 0.65) {
+      x = (R() - 0.5) * 0.5
+      y = 0.12 + (R() - 0.5) * 0.05
+      z = -0.06 + (R() - 0.5) * 0.66
+      heat = Math.abs(x) < 0.12 && Math.abs(z + 0.06) < 0.16 ? 0.92 : 0.16
+    } else {
+      x = sx * 0.24
+      y = -0.04 + R() * 0.16
+      z = -0.06 + sz * 0.3
+      heat = 0.12
+    }
+  } else if (f < 0.83) {
+    const eyeX = sx * 0.15
+    if (R() < 0.72) {
+      x = eyeX + cos(a) * 0.105
+      y = 0.15 + sin(a) * 0.105
+      z = 0.54 + R() * 0.18
+      heat = z > 0.68 ? 0.96 : 0.15
+    } else {
+      x = (R() - 0.5) * 0.52
+      y = 0.04 + R() * 0.22
+      z = 0.53 + (R() - 0.5) * 0.03
+      heat = 0.12
+    }
+  } else if (f < 0.9) {
+    x = sx * 0.18 + (R() - 0.5) * 0.06
+    y = -0.22 + (R() - 0.5) * 0.06
+    z = 0.62 + (R() - 0.5) * 0.08
+    heat = 0.95
+  } else {
+    const arc = i % 3
+    const rad = 0.24 + arc * 0.22
+    const theta = (R() - 0.5) * 1.15
+    const phi = (R() - 0.5) * 0.55
+    x = sin(theta) * rad
+    y = 0.15 + sin(phi) * rad * 0.6
+    z = 0.74 + cos(theta) * rad * 0.85
+    heat = 0.96
   }
-  if (k === 1 || R() < 0.42) {
-    const t = R() ** 0.6
-    const a = R() * TAU
-    const r = 0.42 * t * (R() < 0.7 ? 1 : R())
-    const groundX = k === 1 ? 0.1 : satX * 0.9
-    return [satX + (groundX - satX) * t + cos(a) * r, satY - 0.1 + (-0.78 - satY) * t, sin(a) * r, STILL, k === 1 ? 1 : 0]
-  }
-  return [0.1 + (R() - 0.5) * 0.09, -0.72 + R() * 0.17, (R() - 0.5) * 0.03, STILL, 1]
+
+  const ty = -0.62
+  const x1 = x * cos(ty) + z * sin(ty)
+  const z1 = -x * sin(ty) + z * cos(ty)
+  return [x1, y, z1, STILL, heat]
 }
 
 function bioreactor(f, i) {
@@ -260,7 +323,7 @@ export const SHAPES = [
   { make: bioreactor, x: 0.55, scale: 0.94 },
   { make: clinostat, x: -0.55, scale: 0.86 },
   { make: journal, x: -0.43, scale: 1.06 },
-  { make: handover, x: 0.55, scale: 0.86 },
+  { make: rover, x: 0.55, scale: 0.94 },
   { make: life, x: -0.52, scale: 0.96 },
   { make: dust, x: 0.28, scale: 1.05 },
 ]

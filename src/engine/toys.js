@@ -2,128 +2,220 @@ import { INK, PAPER, RED, TAU, disc, pill, pointIn, startLoop } from './loop.js'
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 
-const SATS = 5
-const HISTORY = 120
-const GAP = { rach: 1.1, rachless: 0.1 }
+const MAZE_WALLS = [
+  [0.06, 0.08, 0.94, 0.08],
+  [0.94, 0.08, 0.94, 0.92],
+  [0.94, 0.92, 0.06, 0.92],
+  [0.06, 0.92, 0.06, 0.08],
+  [0.06, 0.5, 0.36, 0.5],
+  [0.36, 0.28, 0.36, 0.72],
+  [0.36, 0.28, 0.7, 0.28],
+  [0.54, 0.5, 0.94, 0.5],
+  [0.54, 0.5, 0.54, 0.72],
+  [0.54, 0.72, 0.76, 0.72],
+]
 
-export function createHandover(canvas, onLost) {
-  let phase = 0.02
-  let active = 2
-  let gap = 0
-  let manual = 0
-  let rachless = true
-  let lost = 0
-  let shown = -1
-  let flash = 0
-  let clock = 0
-  const history = Array(HISTORY).fill(0.9)
+const MAZE_PATH = [
+  [0.2, 0.28],
+  [0.2, 0.18],
+  [0.82, 0.18],
+  [0.82, 0.39],
+  [0.45, 0.39],
+  [0.45, 0.82],
+  [0.85, 0.82],
+  [0.85, 0.61],
+  [0.64, 0.61],
+  [0.64, 0.82],
+  [0.2, 0.82],
+  [0.2, 0.66],
+]
 
-  const along = (i) => (((i / SATS + phase) % 1) + 1) % 1
-  const signal = (u) => Math.max(0, 1 - Math.abs(u - 0.5) / 0.27)
-  const handOver = () => {
-    let best = -1
-    let strongest = 0.05
-    for (let i = 0; i < SATS; i++) {
-      const u = along(i)
-      if (i !== active && u < 0.56 && signal(u) > strongest) {
-        strongest = signal(u)
-        best = i
-      }
+function rayHit(ox, oy, dx, dy, walls) {
+  let best = 1e6
+  for (const [x1, y1, x2, y2] of walls) {
+    const sx = x2 - x1
+    const sy = y2 - y1
+    const den = dx * sy - dy * sx
+    if (Math.abs(den) < 1e-6) continue
+    const qx = x1 - ox
+    const qy = y1 - oy
+    const t = (qx * sy - qy * sx) / den
+    const u = (qx * dy - qy * dx) / den
+    if (t > 0 && u >= 0 && u <= 1 && t < best) best = t
+  }
+  return best
+}
+
+function drawRoverBody(x, px, py, heading, irL, irR) {
+  x.save()
+  x.translate(px, py)
+  x.rotate(heading)
+  x.fillStyle = '#4e4240'
+  for (const sy of [-12, 7]) {
+    x.fillRect(-11, sy, 9, 5)
+    x.fillRect(3, sy, 9, 5)
+  }
+  pill(x, -14, -9, 28, 18, 5, PAPER)
+  pill(x, -9, -6, 15, 12, 3, INK)
+  disc(x, 12, -4.5, 2.6, irL ? RED : '#8d807c')
+  disc(x, 12, 4.5, 2.6, irR ? RED : '#8d807c')
+  x.restore()
+}
+
+export function createRover(canvas, onReadout) {
+  let maze = false
+  let tLine = 0
+  let err = 0
+  let vErr = 0
+  let seg = 0
+  let segT = 0
+  let heading = 0
+  let lastKey = ''
+
+  const onClick = () => {
+    if (maze) {
+      seg = 0
+      segT = 0
+    } else {
+      err += (Math.random() < 0.5 ? -1 : 1) * 16
     }
-    if (best < 0) return
-    active = best
-    gap = rachless ? GAP.rachless : GAP.rach
-    flash = 1
   }
-  const byHand = () => {
-    manual = 9
-    handOver()
-  }
-  canvas.addEventListener('click', byHand)
+  canvas.addEventListener('click', onClick)
 
-  const drawSat = (x, size, px, py, tilt, on) => {
-    x.save()
-    x.translate(px, py)
-    x.rotate(tilt)
-    x.scale(size, size)
-    x.fillStyle = on ? RED : '#8d807c'
-    for (const s of [-1, 1]) for (const k of [-15, 0, 15]) x.fillRect(s * 40 + k - 6.5, -13, 13, 26)
-    x.fillRect(-20, -2, 40, 4)
-    pill(x, -14, -18, 28, 36, 5, on ? PAPER : '#cfc4c0')
-    x.restore()
+  const trackAt = (t, w, h) => {
+    const cx = w * 0.5
+    const cy = h * 0.5
+    const rx = w * 0.37
+    const ry = h * 0.34
+    const x = cx + rx * Math.cos(t) + rx * 0.14 * Math.cos(t * 3)
+    const y = cy + ry * Math.sin(t) - ry * 0.08 * Math.sin(t * 2)
+    return [x, y]
   }
 
   const stop = startLoop(canvas, (x, w, h, dt) => {
-    phase += dt * 0.036
-    manual -= dt
-    gap = Math.max(0, gap - dt)
-    flash = Math.max(0, flash - dt * 1.6)
-    const strength = signal(along(active))
-    if (manual <= 0 && (strength === 0 || (strength < 0.38 && along(active) > 0.5))) handOver()
-    const rate = gap > 0 ? 0 : signal(along(active))
-    if (rate < 0.03) lost += dt
-    const rounded = Math.round(lost * 10) / 10
-    if (rounded !== shown) onLost((shown = rounded))
-    clock += dt
-    if (clock > 0.06) {
-      clock = 0
-      history.push(rate)
-      history.shift()
-    }
-
-    const ground = h - 84
-    const at = (i) => {
-      const angle = (along(i) - 0.5) * 1.9
-      return [w / 2 + Math.sin(angle) * w * 0.66, ground - Math.cos(angle) * (ground - 38), angle * 0.6]
-    }
     x.clearRect(0, 0, w, h)
-    const R = w * 1.3
-    disc(x, w / 2, ground + R, R, '#2a2021')
-    const px = w / 2
-    const [sx, sy] = at(active)
-    if (rate > 0) {
-      x.fillStyle = `rgba(255,90,60,${0.15 + 0.5 * rate})`
-      x.beginPath()
-      x.moveTo(sx - 4, sy + 10)
-      x.lineTo(px + 26, ground - 20)
-      x.lineTo(px - 26, ground - 20)
-      x.lineTo(sx + 4, sy + 10)
-      x.fill()
-    } else {
-      x.strokeStyle = PAPER
-      x.lineWidth = 3
-      x.setLineDash([3, 10])
-      x.beginPath()
-      x.moveTo(sx, sy + 18)
-      x.lineTo(px, ground - 50)
-      x.stroke()
-      x.setLineDash([])
-    }
-    if (flash > 0) {
-      x.strokeStyle = `rgba(246,239,236,${flash})`
-      x.lineWidth = 3
-      x.beginPath()
-      x.arc(sx, sy, 32 + (1 - flash) * 36, 0, TAU)
-      x.stroke()
-    }
-    for (let i = 0; i < SATS; i++) drawSat(x, Math.min(0.78, w / 580), ...at(i), i === active)
 
-    pill(x, px - 18, ground - 44, 36, 60, 8, PAPER)
-    pill(x, px - 14, ground - 39, 28, 48, 4, INK)
-    for (let i = 0; i < 4; i++) {
-      x.fillStyle = rate > i * 0.24 ? RED : '#5a4c49'
-      x.fillRect(px - 11 + i * 5.8, ground + 2 - i * 6, 4, 5 + i * 6)
+    if (!maze) {
+      tLine = (tLine + dt * 0.72) % TAU
+      vErr += (-err * 28 - vErr * 6.5) * dt
+      err = clamp(err + vErr * dt, -22, 22)
+
+      x.strokeStyle = '#2a2021'
+      x.lineWidth = 22
+      x.beginPath()
+      for (let i = 0; i <= 120; i++) {
+        const [tx, ty] = trackAt((i / 120) * TAU, w, h)
+        if (i === 0) x.moveTo(tx, ty)
+        else x.lineTo(tx, ty)
+      }
+      x.closePath()
+      x.stroke()
+
+      x.strokeStyle = 'rgba(246,239,236,.52)'
+      x.lineWidth = 2.5
+      x.stroke()
+
+      const [bx, by] = trackAt(tLine, w, h)
+      const [nx, ny] = trackAt(tLine + 0.02, w, h)
+      const tan = Math.atan2(ny - by, nx - bx)
+      const px = bx - Math.sin(tan) * err
+      const py = by + Math.cos(tan) * err
+      const steer = tan - err * 0.022
+      const irL = err > -5
+      const irR = err < 5
+
+      if (irL || irR) {
+        x.strokeStyle = 'rgba(255,90,60,.45)'
+        x.lineWidth = 1.6
+        x.beginPath()
+        x.moveTo(px, py)
+        x.lineTo(bx, by)
+        x.stroke()
+      }
+      drawRoverBody(x, px, py, steer, irL, irR)
+
+      const key = `L:${Number(irL)}${Number(irR)}`
+      if (key !== lastKey) {
+        lastKey = key
+        onReadout({ mode: 'line', irL, irR })
+      }
+      return
     }
-    const bar = (w - 32) / HISTORY
-    x.fillStyle = PAPER
-    history.forEach((v, i) => x.fillRect(16 + i * bar, h - 12 - v * 42, Math.max(1, bar - 1), Math.max(1.5, v * 42)))
+
+    const walls = MAZE_WALLS.map(([x1, y1, x2, y2]) => [x1 * w, y1 * h, x2 * w, y2 * h])
+    x.strokeStyle = 'rgba(246,239,236,.34)'
+    x.lineWidth = 3
+    x.beginPath()
+    for (const [x1, y1, x2, y2] of walls) {
+      x.moveTo(x1, y1)
+      x.lineTo(x2, y2)
+    }
+    x.stroke()
+
+    const pts = MAZE_PATH.map(([px, py]) => [px * w, py * h])
+    const a = pts[seg]
+    const b = pts[(seg + 1) % pts.length]
+    const segLen = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+    segT += (dt * Math.min(w, h) * 0.34) / segLen
+    if (segT >= 1) {
+      segT -= 1
+      seg = (seg + 1) % pts.length
+    }
+    const p0 = pts[seg]
+    const p1 = pts[(seg + 1) % pts.length]
+    const rx = p0[0] + (p1[0] - p0[0]) * segT
+    const ry = p0[1] + (p1[1] - p0[1]) * segT
+    const targetAng = Math.atan2(p1[1] - p0[1], p1[0] - p0[0])
+    let diff = targetAng - heading
+    while (diff > Math.PI) diff -= TAU
+    while (diff < -Math.PI) diff += TAU
+    heading += diff * Math.min(1, dt * 10)
+
+    const rays = [-0.36, 0, 0.36]
+    let frontDist = 0
+    rays.forEach((off, idx) => {
+      const ang = heading + off
+      const dx = Math.cos(ang)
+      const dy = Math.sin(ang)
+      const d = Math.min(w * 0.55, rayHit(rx, ry, dx, dy, walls))
+      if (idx === 1) frontDist = d
+      const hx = rx + dx * d
+      const hy = ry + dy * d
+      x.strokeStyle = idx === 1 ? 'rgba(255,90,60,.82)' : 'rgba(255,90,60,.28)'
+      x.lineWidth = idx === 1 ? 2 : 1.2
+      x.beginPath()
+      x.moveTo(rx, ry)
+      x.lineTo(hx, hy)
+      x.stroke()
+      disc(x, hx, hy, idx === 1 ? 3.5 : 2.2, RED)
+    })
+
+    x.strokeStyle = 'rgba(255,90,60,.3)'
+    x.lineWidth = 1.2
+    for (const r of [24, 42]) {
+      if (r < frontDist) {
+        x.beginPath()
+        x.arc(rx, ry, r, heading - 0.38, heading + 0.38)
+        x.stroke()
+      }
+    }
+
+    drawRoverBody(x, rx, ry, heading, true, true)
+    const cm = Math.max(6, Math.round((frontDist / Math.max(w, 1)) * 120))
+    const key = `M:${cm}`
+    if (key !== lastKey) {
+      lastKey = key
+      onReadout({ mode: 'maze', cm })
+    }
   })
 
   return {
-    handOver: byHand,
-    setRachless: (value) => { rachless = value },
+    setMaze: (value) => {
+      maze = value
+      lastKey = ''
+    },
     destroy: () => {
-      canvas.removeEventListener('click', byHand)
+      canvas.removeEventListener('click', onClick)
       stop()
     },
   }

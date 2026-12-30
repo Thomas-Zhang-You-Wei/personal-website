@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { RAIL } from '../content.jsx'
 import { reducedMotion } from '../engine/loop.js'
 
-const CHAPTERS = ['uav', 'award', 'bioreactor', 'clinostat', 'journal', 'handover', 'life']
+const CHAPTERS = ['uav', 'award', 'bioreactor', 'clinostat', 'journal', 'rover', 'life']
 
 const GLYPHS = {
   uav: (
@@ -43,11 +43,13 @@ const GLYPHS = {
       <path d="M10.4 8.6a4.2 4.2 0 0 1 3.2 0M13.6 15.4a4.2 4.2 0 0 1-3.2 0" />
     </svg>
   ),
-  handover: (
+  rover: (
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="m9.8 9.8 4.4 4.4M12.2 7.4l4.4 4.4-2.4 2.4-4.4-4.4 2.4-2.4Z" />
-      <path d="m4.5 9.5 3-3 3 3-3 3-3-3ZM13.5 18.5l3-3 3 3-3 3-3-3Z" />
-      <path d="M6 16.5a4.5 4.5 0 0 0 1.5 1.5M4.5 19a7.5 7.5 0 0 0 .5.5" />
+      <rect x="6" y="7.5" width="12" height="11" rx="2.5" />
+      <path d="M4 10v3.5M4 15.5V18M20 10v3.5M20 15.5V18" />
+      <circle cx="9.6" cy="10.8" r="1.1" />
+      <circle cx="14.4" cy="10.8" r="1.1" />
+      <path d="M9.5 4.8a4.2 4.2 0 0 1 5 0" />
     </svg>
   ),
   life: (
