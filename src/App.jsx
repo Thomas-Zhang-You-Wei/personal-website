@@ -1,12 +1,14 @@
-import { useState, useEffect } from 'react'
-import { Circuitry, Flask, Network, Handshake, Trophy, Broadcast, Dna, Rocket, Robot, FolderOpen } from '@phosphor-icons/react'
+import { useEffect, useRef, useState } from 'react'
 import profilePhoto from './assets/profile.jpg'
-import runspaceImg from './assets/runspace.jpg'
-import { T } from './content.jsx'
+import runspacePhoto from './assets/runspace.jpg'
+import { LINKS, T } from './content.jsx'
+import { startParticles } from './engine/particles.js'
+import { reducedMotion } from './engine/loop.js'
+import { ClinostatToy, HandoverToy, PetToy, YeastToy } from './components/Toys.jsx'
 
-const TAB_IDS = ['about', 'projects', 'achievements', 'experiments']
+// Same order as SHAPES in engine/shapes.js: each section has its own particle shape
+const SECTIONS = ['hero', 'handover', 'bioreactor', 'pet', 'clinostat', 'award', 'about']
 
-const tabFromHash = () => Math.max(0, TAB_IDS.indexOf(window.location.hash.slice(1)))
 const initialLang = () => {
   try {
     const saved = localStorage.getItem('lang')
@@ -15,297 +17,111 @@ const initialLang = () => {
   return navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en'
 }
 
-
-/* ── Shared components ─────────────────────────────────────────── */
-const Rule = () => <div style={{ height: '1px', background: '#d6cfc4' }} />
-
-const Tag = ({ children }) => (
-  <span className="text-[11px] font-medium tracking-widest uppercase px-2 py-0.5 border border-[#d6cfc4] text-[#78716c] whitespace-nowrap">
-    {children}
-  </span>
-)
-
-const iconList = [Circuitry, Flask, Network, Handshake]
-const interestIcons = [Broadcast, Dna, Rocket, Robot]
-
-/* ── About ──────────────────────────────────────────────────────── */
-function AboutTab({ lang }) {
-  const t = T[lang]
+function Project({ id, t, children }) {
   return (
-    <div className="animate-tab space-y-10">
-      <div className="border border-[#d6cfc4] bg-white p-6 sm:p-8 space-y-4 text-[15px] leading-[1.8] text-[#44403c]">
-        {t.about.bio.map((para, i) => <p key={i}>{para}</p>)}
-      </div>
-
+    <section id={id}>
       <div>
-        <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#78716c] mb-4">{t.about.sectionSkills}</p>
-        <div className="grid grid-cols-1 gap-px bg-[#d6cfc4] border border-[#d6cfc4] stagger sm:grid-cols-2">
-          {t.skills.map(({ label, desc }, i) => {
-            const Icon = iconList[i]
-            return (
-              <div key={label}
-                className="animate-fade-up bg-white p-5 flex items-start gap-4
-                           hover:bg-[#faf8f4] transition-colors duration-200 group">
-                <div className="w-9 h-9 border border-[#d6cfc4] flex items-center justify-center
-                                text-[#9a3412] group-hover:border-[#9a3412] transition-colors flex-shrink-0">
-                  <Icon size={20} weight="duotone" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-[#1c1917] mb-0.5">{label}</p>
-                  <p className="text-xs text-[#78716c] leading-relaxed">{desc}</p>
-                </div>
-              </div>
-            )
-          })}
-        </div>
+        <p className="tag">{t.tag}</p>
+        <h2>{t.title}</h2>
+        <p>{t.body}</p>
+        {children}
       </div>
-
-      <div>
-        <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#78716c] mb-4">{t.about.sectionInterests}</p>
-        <div className="grid grid-cols-2 gap-px bg-[#d6cfc4] border border-[#d6cfc4] stagger sm:grid-cols-4">
-          {t.interests.map((label, i) => {
-            const Icon = interestIcons[i]
-            return (
-              <div key={label}
-                className="animate-fade-up bg-white p-5 text-center
-                           hover:bg-[#faf8f4] transition-colors duration-200 group">
-                <div className="w-10 h-10 border border-[#d6cfc4] flex items-center justify-center
-                                text-[#9a3412] mx-auto mb-3 group-hover:border-[#9a3412] transition-colors">
-                  <Icon size={22} weight="duotone" />
-                </div>
-                <p className="text-xs text-[#78716c] leading-snug">{label}</p>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    </div>
+    </section>
   )
 }
 
-/* ── Projects ───────────────────────────────────────────────────── */
-function ProjectsTab({ lang }) {
-  const t = T[lang]
-  return (
-    <div className="animate-tab border border-[#d6cfc4] divide-y divide-[#d6cfc4]">
-      {t.projects.items.map((p, i) => (
-        <div key={i} className="bg-white p-5 sm:p-7 flex items-start gap-4 sm:gap-6 hover:bg-[#faf8f4] transition-colors group">
-          <span className="text-xs text-[#78716c] font-mono pt-0.5 flex-shrink-0 w-5">
-            {String(i + 1).padStart(2, '0')}
-          </span>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-start gap-2 mb-2 flex-wrap">
-              <h3 className="text-[15px] font-semibold text-[#1c1917]" style={{ fontFamily: 'var(--font-serif)' }}>{p.title}</h3>
-              <Tag>{p.tag}</Tag>
-            </div>
-            <p className="text-sm text-[#78716c] leading-relaxed">{p.desc}</p>
-          </div>
-          <FolderOpen size={18} weight="duotone" className="text-[#78716c] group-hover:text-[#9a3412] transition-colors flex-shrink-0 mt-1" />
-        </div>
-      ))}
-    </div>
-  )
-}
-
-/* ── Achievements ───────────────────────────────────────────────── */
-function AchievementsTab({ lang }) {
-  const t = T[lang].achievements
-  return (
-    <div className="animate-tab space-y-4">
-      <div className="bg-white border border-[#d6cfc4] overflow-hidden">
-        <div className="relative">
-          <a href="https://www.linkedin.com/posts/runspace-innovation-challenge_spacecanary-biosensor-biomanufacturing-activity-7394222414127304705-WTf_?utm_source=share&utm_medium=member_desktop&rcm=ACoAAFaqx0AB_B-Y7q2tMhlFpFVOUg9tUVs4UfM"
-            target="_blank" rel="noreferrer" className="block">
-            <img src={runspaceImg} alt={t.name}
-              className="w-full object-cover hover:opacity-90 transition-opacity duration-200"
-              style={{ maxHeight: '280px', objectPosition: 'center' }} />
-            <div className="absolute top-4 left-4 bg-[#1c1917]/80 backdrop-blur-sm px-3 py-1.5 flex items-center gap-2">
-              <Trophy size={14} weight="fill" className="text-[#d4a017]" />
-              <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#d4a017]">{t.rank}</span>
-            </div>
-          </a>
-        </div>
-        <div className="p-6 sm:p-8">
-          <div className="flex items-start gap-5 mb-5">
-            <div className="flex-shrink-0 relative">
-              <div className="absolute inset-0 opacity-30" style={{ boxShadow: '0 0 20px 4px #d4a017' }} />
-              <div className="w-16 h-16 sm:w-20 sm:h-20 border-2 border-[#d4a017] flex items-center justify-center bg-[#fdf8f0] relative">
-                <Trophy size={32} weight="duotone" className="text-[#d4a017] sm:hidden" />
-                <Trophy size={40} weight="duotone" className="text-[#d4a017] hidden sm:block" />
-              </div>
-            </div>
-            <div>
-              <p className="text-[10px] font-bold tracking-[0.25em] uppercase text-[#9a3412] mb-1">{t.name}</p>
-              <h3 className="text-2xl sm:text-3xl text-[#1c1917] leading-tight"
-                style={{ fontFamily: 'var(--font-serif)', fontWeight: 700 }}>{t.rank}</h3>
-              <p className="text-sm text-[#78716c] mt-1">{t.division}</p>
-            </div>
-          </div>
-          <Rule />
-          <div className="mt-4 flex items-center justify-between flex-wrap gap-2">
-            <p className="text-sm text-[#78716c]">
-              {t.team}{lang === 'zh' ? '：' : ': '}<span className="font-semibold text-[#1c1917]">{t.teamName}</span>
-            </p>
-            <span className="text-[11px] font-medium tracking-widest uppercase px-2 py-0.5 border border-[#d4a017] text-[#d4a017]">
-              {t.champion}
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/* ── Experiments ────────────────────────────────────────────────── */
-function ExperimentsTab({ lang }) {
-  const t = T[lang].experiments
-  return (
-    <div className="animate-tab space-y-6">
-      <div className="bg-white border border-[#d6cfc4] overflow-hidden">
-        <div className="bg-black p-3 sm:p-4">
-          <video className="w-full block" style={{ maxHeight: '460px', objectFit: 'contain' }}
-            src={`${import.meta.env.BASE_URL}clinostat.mp4`}
-            autoPlay loop muted playsInline aria-label={t.title} />
-        </div>
-        <div className="p-6 sm:p-8">
-          <div className="flex items-start gap-3 mb-4 flex-wrap">
-            <h3 className="text-xl text-[#1c1917]" style={{ fontFamily: 'var(--font-serif)' }}>{t.title}</h3>
-            <Tag>{t.tag}</Tag>
-          </div>
-          <Rule />
-          <div className="mt-5 space-y-3 text-[15px] leading-[1.8] text-[#44403c]">
-            {t.body.map((para, i) => <p key={i}>{para}</p>)}
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/* ── Root ───────────────────────────────────────────────────────── */
 export default function App() {
   const [lang, setLang] = useState(initialLang)
-  const [activeTab, setActiveTab] = useState(tabFromHash)
-  const [animKey, setAnimKey] = useState(0)
+  const [current, setCurrent] = useState(0)
+  const canvas = useRef(null)
+  const main = useRef(null)
   const t = T[lang]
 
-  // The tab lives in the URL hash, so tabs can be linked to and the back button works
+  // The sections don't exist yet when the browser looks for the #section in the URL
   useEffect(() => {
-    const onHashChange = () => {
-      setActiveTab(tabFromHash())
-      setAnimKey(k => k + 1)
-    }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
   }, [])
+
+  useEffect(() => startParticles(canvas.current, [...main.current.children], setCurrent), [])
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en'
     try { localStorage.setItem('lang', lang) } catch { /* storage unavailable */ }
   }, [lang])
 
-  const toggleLang = () => {
-    setLang(l => l === 'en' ? 'zh' : 'en')
-    setAnimKey(k => k + 1)
-  }
-
-  const emailHref = `mailto:aaathomas920411@gmail.com?subject=${encodeURIComponent(t.emailSubject)}&body=${encodeURIComponent(t.emailBody)}`
+  const email = `mailto:${LINKS.email}?subject=${encodeURIComponent(t.emailSubject)}&body=${encodeURIComponent(t.emailBody)}`
+  const still = reducedMotion()
 
   return (
-    <div className="min-h-screen bg-[#f7f3ed]" style={{ fontFamily: 'var(--font-sans)' }}>
-      <div className="max-w-[820px] mx-auto border-x border-[#d6cfc4] min-h-screen flex flex-col bg-[#f7f3ed]">
+    <>
+      <canvas ref={canvas} className="field" aria-hidden="true" />
 
-        {/* ── Hero ── */}
-        <header className="animate-hero relative px-4 pt-16 pb-8 border-b border-[#d6cfc4] sm:px-10 sm:pt-14 sm:pb-10">
+      <header className="bar">
+        <a href="#hero">Thomas Chang</a>
+        <button type="button" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} lang={lang === 'zh' ? 'en' : 'zh-Hant'}>
+          {t.switchTo}
+        </button>
+        <a href="#about" className="cta">{t.contact}</a>
+      </header>
 
-          {/* Top-right controls */}
-          <div className="absolute top-4 right-4 flex items-center gap-2 sm:top-6 sm:right-8">
-            <button
-              onClick={toggleLang}
-              className="text-[11px] font-medium tracking-widest uppercase
-                         px-3 py-1.5 border border-[#d6cfc4] text-[#78716c]
-                         hover:border-[#9a3412] hover:text-[#9a3412] transition-colors duration-200"
-            >
-              {lang === 'en' ? '中文' : 'EN'}
-            </button>
+      <nav className="rail" aria-label={t.nav}>
+        {SECTIONS.map((id, i) => (
+          <a key={id} href={`#${id}`} aria-label={t[id].names} title={t[id].names} aria-current={i === current ? 'true' : undefined} />
+        ))}
+      </nav>
+
+      <main ref={main}>
+        <section id="hero">
+          <div>
+            <h1>Thomas<br />Chang</h1>
+            <p className="name" lang="zh-Hant">{t.hero.name}</p>
+            <p className="intro">{t.hero.intro}</p>
           </div>
+        </section>
 
-          <div className="flex flex-col items-center text-center gap-5 sm:flex-row sm:items-center sm:text-left sm:gap-8">
-            <img src={profilePhoto} alt="Thomas Chang"
-              className="w-20 h-20 rounded-full object-cover object-top flex-shrink-0
-                         border-2 border-[#d6cfc4] sm:w-24 sm:h-24" />
-            <div className="flex-1 min-w-0">
-              <h1 className="text-[30px] leading-tight text-[#1c1917] mb-1 sm:text-[36px]"
-                style={{ fontFamily: 'var(--font-serif)', fontWeight: 600 }}>
-                Thomas Chang
-                <span className="block text-[18px] font-normal italic text-[#78716c] sm:text-[22px]">張祐瑋</span>
-              </h1>
-              <p className="text-[10px] tracking-[0.2em] uppercase text-[#78716c] mt-2 mb-3 sm:text-[11px] sm:mt-3 sm:mb-4">
-                {t.hero.subtitle}
-              </p>
-              <p className="text-xs text-[#78716c] mb-4 sm:mb-5">{t.hero.institution}</p>
-              <div className="flex gap-2 flex-wrap justify-center sm:justify-start items-center">
-                <a href="https://github.com/Thomas-Zhang-You-Wei" target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium tracking-wide
-                             border border-[#1c1917] text-[#1c1917] hover:bg-[#1c1917] hover:text-white transition-colors duration-200">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
-                  </svg>
-                  GitHub
-                </a>
-                <a href="https://www.linkedin.com/in/yuwei-thomas/" target="_blank" rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium tracking-wide
-                             border border-[#9a3412] text-[#9a3412] hover:bg-[#9a3412] hover:text-white transition-colors duration-200">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                  </svg>
-                  LinkedIn
-                </a>
-                <a href={emailHref}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium tracking-wide
-                             border border-[#78716c] text-[#78716c] hover:bg-[#78716c] hover:text-white transition-colors duration-200">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                  </svg>
-                  Email
-                </a>
-              </div>
+        <Project id="handover" t={t.handover}><HandoverToy t={t.handover} /></Project>
+        <Project id="bioreactor" t={t.bioreactor}><YeastToy t={t.bioreactor} /></Project>
+        <Project id="pet" t={t.pet}><PetToy t={t.pet} /></Project>
+        <Project id="clinostat" t={t.clinostat}>
+          <div className="pair">
+            <ClinostatToy t={t.clinostat} />
+            <video src={`${import.meta.env.BASE_URL}clinostat.mp4`} aria-label={t.clinostat.video}
+              autoPlay={!still} controls={still} loop muted playsInline />
+          </div>
+        </Project>
+
+        <section id="award">
+          <div>
+            <p className="first" aria-hidden="true">1st</p>
+            <h2>{t.award.title}</h2>
+            <p>{t.award.body}</p>
+            <a href={LINKS.runspace} target="_blank" rel="noreferrer">
+              <img src={runspacePhoto} alt={t.award.photo} width="1640" height="981" loading="lazy" />
+            </a>
+          </div>
+        </section>
+
+        <section id="about">
+          <div>
+            <div className="head">
+              <img className="portrait" src={profilePhoto} alt={t.about.photo} width="400" height="529" loading="lazy" />
+              <h2>{t.about.title}</h2>
             </div>
+            <p className="links">
+              <a href={email}>Email</a>
+              <a href={LINKS.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+              <a href={LINKS.github} target="_blank" rel="noreferrer">GitHub</a>
+            </p>
+            <dl>
+              {t.about.skills.map(([label, detail]) => (
+                <div key={label}><dt>{label}</dt><dd>{detail}</dd></div>
+              ))}
+            </dl>
+            <p>{t.about.interests}</p>
+            <footer><q>Fake it, until you make it.</q><br />{t.about.note}</footer>
           </div>
-        </header>
-
-        {/* ── Tab Nav ── */}
-        <nav className="sticky top-0 z-10 border-b border-[#d6cfc4] bg-[#f7f3ed]/90 backdrop-blur-sm px-2 sm:px-10 overflow-x-auto">
-          <div className="flex min-w-max">
-            {t.tabs.map((tab, i) => (
-              <a key={tab} aria-current={activeTab === i ? 'page' : undefined} href={`#${TAB_IDS[i]}`}
-                className={`relative px-3 py-4 text-[11px] font-medium tracking-[0.12em] uppercase
-                            transition-colors duration-150 cursor-pointer whitespace-nowrap
-                            sm:px-4 sm:text-xs sm:tracking-[0.15em]
-                            ${activeTab === i ? 'text-[#1c1917]' : 'text-[#78716c] hover:text-[#1c1917]'}`}>
-                {tab}
-                {activeTab === i && <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#9a3412]" />}
-              </a>
-            ))}
-          </div>
-        </nav>
-
-        {/* ── Content ── */}
-        <main className="flex-1 px-4 py-8 sm:px-10 sm:py-10" key={animKey}>
-          {activeTab === 0 && <AboutTab lang={lang} />}
-          {activeTab === 1 && <ProjectsTab lang={lang} />}
-          {activeTab === 2 && <AchievementsTab lang={lang} />}
-          {activeTab === 3 && <ExperimentsTab lang={lang} />}
-        </main>
-
-        {/* ── Footer ── */}
-        <footer className="px-4 py-6 border-t border-[#d6cfc4] text-center sm:px-10">
-          <p className="text-xs text-[#78716c] italic" style={{ fontFamily: 'var(--font-serif)' }}>{t.footer}</p>
-        </footer>
-
-      </div>
-
-    </div>
+        </section>
+      </main>
+    </>
   )
 }
