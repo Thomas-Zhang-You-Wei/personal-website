@@ -91,8 +91,9 @@ h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.0
 .segment button[aria-pressed=true] { background: var(--paper); color: var(--ink); }
 .first { font: 700 clamp(76px, min(9vw, 15svh), 130px)/.85 var(--display); letter-spacing: -.06em; color: var(--red); margin-bottom: 18px; }
 .bento { display: grid; grid-template-columns: 1.18fr 1fr; grid-template-rows: 172px 148px; gap: 12px; margin-top: 18px; }
+.bento.life-bento { grid-template-columns: 1.05fr 1fr; grid-template-rows: 176px 176px; }
 .bento .tall { grid-row: 1 / 3; }
-.duo { display: grid; grid-template-columns: 1.38fr 1fr; gap: 12px; margin-top: 18px; height: 265px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; height: 320px; }
 .duo.vids { grid-template-columns: 1fr 1fr; height: 360px; }
 .shot { position: relative; display: block; overflow: hidden; border-radius: 12px; background: var(--panel); height: 100%; }
 .shot img, .shot video { width: 100%; height: 100%; object-fit: cover; border-radius: 0; transition: scale .4s; }
@@ -140,7 +141,8 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
   .stage-media video { width: min(100%, 325px); max-height: 80svh; }
   #award .first { margin-bottom: 10px; }
   .bento { grid-template-rows: 148px 128px; margin-top: 12px; }
-  .duo { height: 225px; margin-top: 14px; }
+  .bento.life-bento { grid-template-rows: 146px 146px; }
+  .duo { height: 270px; margin-top: 14px; }
   .duo.vids { height: 295px; }
   #about .about-main { font-size: 16px; }
   #about dd { font-size: 14px; }
@@ -166,10 +168,11 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
 }
 @media (max-width: 480px) {
   .bento { grid-template-columns: 1fr 1fr; grid-template-rows: 195px 155px; }
-  .bento > a.shot { grid-column: 1 / -1; }
+  .bento.life-bento { grid-template-rows: 260px 160px; }
+  .bento > a.shot, .bento.life-bento .tall { grid-column: 1 / -1; }
   .bento .tall { grid-row: auto; }
-  .duo { grid-template-columns: 1fr; height: auto; }
-  .duo .shot { height: 220px; }
+  .duo { grid-template-columns: 1fr 1fr; height: 230px; }
+  .duo .shot { height: 100%; }
   .duo.vids { grid-template-columns: 1fr 1fr; height: 260px; }
   .duo.vids .shot { height: 100%; }
 }

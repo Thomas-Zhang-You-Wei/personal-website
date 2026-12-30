@@ -191,6 +191,18 @@ function journal(f, i) {
   ]
 }
 
+function life(f, i) {
+  const a = R() * TAU
+  if (f < 0.55) {
+    const r = 0.72 + (R() - 0.5) * 0.25
+    const y = (R() - 0.5) * 0.35 + sin(a * 2) * 0.22
+    return [cos(a) * r * 1.4, y, sin(a) * r, ORBIT, i % 3 === 0 ? 0.92 : 0.14]
+  }
+  const y = 1 - 2 * R()
+  const r = sqrt(1 - y * y) * (0.55 + R() * 1.15)
+  return [cos(a) * r, y * 1.15, sin(a) * r, ORBIT, R() < 0.28 ? 0.88 : 0.08]
+}
+
 function dust() {
   const a = R() * TAU
   const r = 0.5 + sqrt(R()) * 3.2
@@ -205,6 +217,7 @@ export const SHAPES = [
   { make: journal, x: -0.43, scale: 1.06 },
   { make: clinostat, x: 0.55, scale: 0.86 },
   { make: handover, x: -0.55, scale: 0.86 },
+  { make: life, x: 0.52, scale: 0.88 },
   { make: dust, x: 0.28, scale: 1.05 },
 ]
 
