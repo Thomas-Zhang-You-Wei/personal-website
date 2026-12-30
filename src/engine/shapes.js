@@ -193,14 +193,58 @@ function journal(f, i) {
 
 function life(f, i) {
   const a = R() * TAU
-  if (f < 0.55) {
-    const r = 0.72 + (R() - 0.5) * 0.25
-    const y = (R() - 0.5) * 0.35 + sin(a * 2) * 0.22
-    return [cos(a) * r * 1.4, y, sin(a) * r, ORBIT, i % 3 === 0 ? 0.92 : 0.14]
+  const side = i % 2 ? 1 : -1
+  let x
+  let r
+  let heat = 0.08
+
+  if (f < 0.18) {
+    x = (R() - 0.5) * 1.12
+    r = 0.105 + 0.012 * cos((x / 0.56) * PI * 0.5)
+    heat = Math.abs(x) < 0.34 ? 0.22 : 0.06
+  } else if (f < 0.26) {
+    x = side * (0.47 + R() * 0.1)
+    r = R() < 0.65 ? 0.175 : 0.11 + R() * 0.065
+    heat = 0.95
+  } else if (f < 0.66) {
+    const t = R()
+    if (R() < 0.56) {
+      x = side * (0.58 + t * 0.3)
+      const edge = t < 0.12 || t > 0.88
+      r = edge ? 0.585 : 0.62
+      heat = Math.abs(t - 0.5) < 0.12 ? 0.95 : 0.08
+    } else {
+      x = side * (R() < 0.5 ? 0.58 : 0.88)
+      r = 0.16 + (R() < 0.35 ? 1 : sqrt(R())) * 0.45
+      heat = Math.abs(r - 0.42) < 0.045 ? 0.88 : 0.12
+    }
+  } else if (f < 0.93) {
+    const t = R()
+    if (R() < 0.56) {
+      x = side * (0.92 + t * 0.22)
+      const edge = t < 0.14 || t > 0.86
+      r = edge ? 0.43 : 0.46
+      heat = Math.abs(t - 0.5) < 0.14 ? 0.92 : 0.08
+    } else {
+      x = side * (R() < 0.5 ? 0.92 : 1.14)
+      r = 0.14 + (R() < 0.35 ? 1 : sqrt(R())) * 0.31
+      heat = 0.14
+    }
+  } else {
+    x = side * (1.14 + R() * 0.09)
+    r = R() < 0.6 ? 0.16 : sqrt(R()) * 0.16
+    heat = 0.95
   }
-  const y = 1 - 2 * R()
-  const r = sqrt(1 - y * y) * (0.55 + R() * 1.15)
-  return [cos(a) * r, y * 1.15, sin(a) * r, ORBIT, R() < 0.28 ? 0.88 : 0.08]
+
+  const y0 = cos(a) * r
+  const z0 = sin(a) * r
+  const tz = 0.48
+  const ty = -0.32
+  const x1 = x * cos(tz) - y0 * sin(tz)
+  const y1 = x * sin(tz) + y0 * cos(tz)
+  const x2 = x1 * cos(ty) + z0 * sin(ty)
+  const z2 = -x1 * sin(ty) + z0 * cos(ty)
+  return [x2, y1, z2, STILL, heat]
 }
 
 function dust() {
@@ -217,7 +261,7 @@ export const SHAPES = [
   { make: clinostat, x: -0.55, scale: 0.86 },
   { make: journal, x: -0.43, scale: 1.06 },
   { make: handover, x: 0.55, scale: 0.86 },
-  { make: life, x: -0.52, scale: 0.88 },
+  { make: life, x: -0.52, scale: 0.96 },
   { make: dust, x: 0.28, scale: 1.05 },
 ]
 

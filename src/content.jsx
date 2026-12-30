@@ -9,6 +9,18 @@ export const LINKS = {
   pioreactor: 'https://pioreactor.com/',
 }
 
+export const RAIL = {
+  hero: 'Intro',
+  uav: 'UAV Swarm',
+  award: 'RunSpace',
+  bioreactor: 'Pioreactor',
+  clinostat: 'Clinostat',
+  journal: 'Agent Skill',
+  handover: 'Handover',
+  life: 'Life',
+  about: 'Contact',
+}
+
 export const T = {
   zh: {
     switchTo: 'EN',
@@ -30,10 +42,9 @@ export const T = {
       openMail: '開啟寄信程式',
       openExternal: (name) => `開啟 ${name} ↗`,
     },
-    hero: { name: '張祐瑋', names: '開場', rail: '開場' },
+    hero: { name: '張祐瑋', names: '開場' },
     uav: {
       names: '無人機蜂群通訊',
-      rail: '無人機',
       tag: '碩士研究，進行中',
       title: <>一群無人機，<br />誰也不能失聯</>,
       body: <>無人機靠一直廣播自己的位置來避開彼此。但兩台如果總在同一刻說話，就永遠聽不到對方。我研究<b>飛行中怎麼排時槽</b>，讓附近的鄰機不會失聯太久，用 ns-3 模擬驗證。</>,
@@ -44,7 +55,6 @@ export const T = {
     },
     journal: {
       names: '多 Agent 協作 Skill',
-      rail: 'Agent Skill',
       tag: '開源 Skill',
       title: <>讓 AI 自己交接，<br />我不當傳話筒</>,
       body: <>我常讓 Claude 和 Codex 一起寫同一個專案，但它們不共享記憶。所以我寫了 <b>claude-codex-journal</b> 這個 skill：開工先讀日誌，收工寫一筆，兩邊都知道對方做了什麼。</>,
@@ -55,7 +65,6 @@ export const T = {
     },
     handover: {
       names: '衛星換手',
-      rail: '衛星換手',
       tag: '碩一的研究',
       title: <>衛星一直在飛，<br />連線不能斷</>,
       body: <>低軌衛星幾分鐘就飛出視野，手機得不停換到下一顆。碩一時我參與 <b>RACH-less Handover</b> 的研究：跳過隨機存取的步驟，讓換手更快。用 OpenAirInterface（OAI）平台模擬整個過程。</>,
@@ -67,7 +76,6 @@ export const T = {
     },
     bioreactor: {
       names: '開源生物反應器',
-      rail: 'Pioreactor',
       tag: '開源生技硬體 · 01',
       title: <>開源生物反應器，<br />從 Batch 到 Fed-batch</>,
       body: <>在 <b>Space Ark Bio</b> 以開源 <b>Pioreactor</b>（Raspberry Pi＋蠕動幫浦＋光學感測）建置自動化 <b>Fed-batch</b> 分段補料系統，驗證相較對照批將酵母蝦紅素細胞內濃度提升逾 2 倍。這頁的紅色，就是蝦紅素的顏色。</>,
@@ -88,7 +96,6 @@ export const T = {
     },
     clinostat: {
       names: '雙軸 Clinostat',
-      rail: 'Clinostat',
       tag: '開源生技硬體 · 02',
       title: <>不上太空，<br />也能做微重力實驗</>,
       body: <><b>雙軸 Clinostat</b> 同時繞兩個軸旋轉，不斷打散重力方向。平均下來，樣本就像待在近乎無重力的環境。</>,
@@ -98,7 +105,6 @@ export const T = {
     },
     award: {
       names: '獲獎',
-      rail: 'RunSpace',
       title: <>RunSpace 競賽<br />2025 第一名</>,
       body: '實作與企業創新組，團隊 Asta-sense。',
       photo: 'Asta-sense 團隊在 RunSpace 頒獎典禮上合照',
@@ -110,7 +116,6 @@ export const T = {
     },
     life: {
       names: '螢幕之外',
-      rail: '生活',
       tag: '生活',
       title: '健身＆烹飪',
       gymVideo: '張祐瑋在健身房重訓片段',
@@ -120,7 +125,6 @@ export const T = {
     },
     about: {
       names: '聯絡',
-      rail: '聯絡',
       title: '歡迎跟我交流！',
       photo: '張祐瑋的大頭照',
       skills: [
@@ -159,10 +163,9 @@ export const T = {
       openMail: 'Open mail app',
       openExternal: (name) => `Open ${name} ↗`,
     },
-    hero: { name: '張祐瑋', names: 'Intro', rail: 'Intro' },
+    hero: { name: '張祐瑋', names: 'Intro' },
     uav: {
       names: 'Drone swarm communication',
-      rail: 'UAV Swarm',
       tag: "Master's research, ongoing",
       title: 'No drone in the swarm goes silent',
       body: <>Drones avoid each other by broadcasting where they are. Two that always talk at the same moment never hear each other. I study <b>how to schedule time slots in flight</b> so that no nearby drone stays silent for long, and test it in ns-3 simulation.</>,
@@ -173,7 +176,6 @@ export const T = {
     },
     journal: {
       names: 'Multi-agent skill',
-      rail: 'Agent Skill',
       tag: 'Open-source skill',
       title: 'AI agents that brief each other',
       body: <>I often have Claude and Codex work on the same project, but they share no memory. So I wrote <b>claude-codex-journal</b>, a skill that has each agent read a shared log before it starts and add an entry when it finishes.</>,
@@ -184,7 +186,6 @@ export const T = {
     },
     handover: {
       names: 'Satellite handover',
-      rail: 'Handover',
       tag: 'First-year research',
       title: 'Satellites move. The link has to hold.',
       body: <>A low-orbit satellite leaves view within minutes, so a phone keeps switching to the next one. In my first year I worked on <b>RACH-less handover</b>, which skips the random-access step to switch faster, simulated on the OpenAirInterface (OAI) platform.</>,
@@ -196,7 +197,6 @@ export const T = {
     },
     bioreactor: {
       names: 'Open-source bioreactor',
-      rail: 'Bioreactor',
       tag: 'Open-Source Bio-Hardware · 01',
       title: <>Automated fed-batch<br />on open-source hardware</>,
       body: <>At <b>Space Ark Bio</b>, I built an automated <b>fed-batch</b> dosing setup on open-source <b>Pioreactor</b> hardware (Raspberry Pi, peristaltic pumps, optical sensing), more than doubling intracellular yeast astaxanthin concentration over baseline runs. The red on this page is the colour of astaxanthin.</>,
@@ -217,7 +217,6 @@ export const T = {
     },
     clinostat: {
       names: 'Dual-axis clinostat',
-      rail: 'Clinostat',
       tag: 'Open-Source Bio-Hardware · 02',
       title: 'Microgravity, without leaving the ground',
       body: <>A <b>dual-axis clinostat</b> turns a sample around two axes at once and keeps scattering the direction of gravity. Averaged over time, the sample sits in near weightlessness.</>,
@@ -227,7 +226,6 @@ export const T = {
     },
     award: {
       names: 'Award',
-      rail: 'Award',
       title: 'First place, RunSpace Competition 2025',
       body: 'Implementation & Enterprise Innovation Division, team Asta-sense.',
       photo: 'Team Asta-sense at the RunSpace award ceremony',
@@ -239,7 +237,6 @@ export const T = {
     },
     life: {
       names: 'Off the clock',
-      rail: 'Life',
       tag: 'Life',
       title: 'Fitness & Cooking',
       gymVideo: 'Thomas Chang training at the gym',
@@ -249,7 +246,6 @@ export const T = {
     },
     about: {
       names: 'Contact',
-      rail: 'Contact',
       title: "Let's connect!",
       photo: 'Portrait of Thomas Chang',
       skills: [

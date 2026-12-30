@@ -7,7 +7,7 @@ import labPhoto from './assets/lab-astaxanthin.jpg'
 import pioreactorPhoto from './assets/pioreactor-hw.jpg'
 import pastaShrimpPhoto from './assets/pasta-shrimp.jpg'
 import pastaBaconPhoto from './assets/pasta-bacon.jpg'
-import { LINKS, T } from './content.jsx'
+import { LINKS, RAIL, T } from './content.jsx'
 import { startParticles } from './engine/particles.js'
 import { reducedMotion } from './engine/loop.js'
 import { CommandPalette } from './components/CommandPalette.jsx'
@@ -168,7 +168,7 @@ export default function App() {
       id: `sec-${id}`,
       label: t.cmd.jumpTo(t[id].names),
       hint: t.cmd.sectionHint(i + 1),
-      keywords: `${id} ${t[id].rail} ${T.en[id].names} ${T.zh[id].names}`,
+      keywords: `${id} ${RAIL[id]} ${T.en[id].names} ${T.zh[id].names}`,
       run: () => document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion() ? 'instant' : 'smooth' }),
     }))
     return [
@@ -253,7 +253,7 @@ export default function App() {
       <nav className="rail" aria-label={t.nav}>
         {SECTIONS.map((id, i) => (
           <a key={id} href={`#${id}`} aria-label={t[id].names} title={t[id].names} aria-current={i === current ? 'true' : undefined}>
-            <span className="lbl" aria-hidden="true">{t[id].rail}</span>
+            <span className="lbl" lang="en" aria-hidden="true">{RAIL[id]}</span>
             <span className="dot" aria-hidden="true" />
           </a>
         ))}
