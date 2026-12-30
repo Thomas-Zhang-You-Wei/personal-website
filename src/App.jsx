@@ -9,7 +9,7 @@ import { LINKS, T } from './content.jsx'
 import { startParticles } from './engine/particles.js'
 import { reducedMotion } from './engine/loop.js'
 import { GrowthChart } from './components/GrowthChart.jsx'
-import { ClinostatToy, HandoverToy, SwarmToy } from './components/Toys.jsx'
+import { ClinostatToy, HandoverToy, JournalStage, SwarmToy } from './components/Toys.jsx'
 
 const SECTIONS = ['hero', 'uav', 'award', 'bioreactor', 'journal', 'clinostat', 'handover', 'about']
 
@@ -131,32 +131,18 @@ export default function App() {
           <div className="duo">
             <figure className="shot">
               <img src={labPhoto} alt={t.bioreactor.labPhoto} width="865" height="578" loading="lazy" />
-              <figcaption>{t.bioreactor.labels[0]}</figcaption>
             </figure>
             <figure className="shot hw">
               <img src={pioreactorPhoto} alt={t.bioreactor.hwPhoto} width="960" height="1280" loading="lazy" />
-              <figcaption>{t.bioreactor.labels[1]}</figcaption>
+              <figcaption>{t.bioreactor.hwLabel}</figcaption>
             </figure>
           </div>
           <GrowthChart t={t.bioreactor} fallback={null} />
           <p className="links"><a href={LINKS.pioreactor} target="_blank" rel="noreferrer">{t.bioreactor.link}</a></p>
         </Project>
-        <Project id="journal" t={t.journal}>
-          <figure className="toy reel">
-            <video
-              src={`${import.meta.env.BASE_URL}journal-demo.mp4`}
-              poster={`${import.meta.env.BASE_URL}journal-poster.jpg`}
-              aria-label={t.journal.video}
-              controls
-              playsInline
-              preload="metadata"
-            />
-            <div className="reel-meta">
-              <figcaption>{t.journal.caption}</figcaption>
-              <p className="links"><a href={LINKS.journal} target="_blank" rel="noreferrer">{t.journal.repo}</a></p>
-            </div>
-          </figure>
-        </Project>
+        <section id="journal">
+          <JournalStage t={t.journal} repoUrl={LINKS.journal} />
+        </section>
         <Project id="clinostat" t={t.clinostat}>
           <div className="pair">
             <ClinostatToy t={t.clinostat} />

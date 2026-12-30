@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createGravity, createHandover, createSwarm } from '../engine/toys.js'
 import { setClinoSpeed } from '../engine/clino.js'
+import { reducedMotion } from '../engine/loop.js'
 
 export function SwarmToy({ t }) {
   const canvas = useRef(null)
@@ -66,6 +67,67 @@ export function HandoverToy({ t }) {
         </div>
       </div>
     </figure>
+  )
+}
+
+export function JournalStage({ t, repoUrl }) {
+  const video = useRef(null)
+  const [muted, setMuted] = useState(true)
+
+  useEffect(() => {
+    const el = video.current
+    if (!el || reducedMotion()) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) el.play().catch(() => {})
+        else el.pause()
+      },
+      { threshold: 0.35 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  const toggleSound = () => {
+    const el = video.current
+    if (!el) return
+    if (el.muted) {
+      el.muted = false
+      el.currentTime = 0
+      el.play().catch(() => {})
+      setMuted(false)
+    } else {
+      el.muted = true
+      setMuted(true)
+    }
+  }
+
+  return (
+    <div className="journal-stage">
+      <div className="stage-media">
+        <video
+          ref={video}
+          src={`${import.meta.env.BASE_URL}journal-demo.mp4`}
+          poster={`${import.meta.env.BASE_URL}journal-poster.jpg`}
+          aria-label={t.video}
+          muted
+          loop
+          controls
+          playsInline
+          preload="metadata"
+          onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
+        />
+      </div>
+      <div className="stage-copy">
+        <p className="tag">{t.tag}</p>
+        <h2>{t.title}</h2>
+        <p>{t.body}</p>
+        <p className="links">
+          <a href={repoUrl} target="_blank" rel="noreferrer">{t.repo}</a>
+          <button type="button" onClick={toggleSound}>{muted ? t.unmute : t.mute}</button>
+        </p>
+      </div>
+    </div>
   )
 }
 
