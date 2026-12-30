@@ -202,7 +202,7 @@ export const SHAPES = [
   { make: swarm, x: 0.54, scale: 0.92 },
   { make: trophy, x: -0.56, scale: 0.9 },
   { make: bioreactor, x: 0.55, scale: 0.94 },
-  { make: journal, x: -0.42, scale: 0.92 },
+  { make: journal, x: -0.43, scale: 1.06 },
   { make: clinostat, x: 0.55, scale: 0.86 },
   { make: handover, x: -0.55, scale: 0.86 },
   { make: dust, x: 0.28, scale: 1.05 },

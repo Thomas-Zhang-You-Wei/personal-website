@@ -39,7 +39,7 @@ main { position: relative; }
 section { min-height: 125vh; padding: 92px max(6vw, 20px) 10vh; display: flex; align-items: center; scroll-margin-top: -10vh; }
 section > div { width: 100%; max-width: clamp(500px, 48vw, 620px); }
 #award > div, #handover > div { margin-left: auto; margin-right: 3vw; }
-#journal > div { max-width: 1120px; margin-inline: auto; }
+#journal > div { max-width: 1180px; margin-inline: auto; }
 h2 { font: 700 clamp(32px, min(4vw, 6.6svh), 54px)/1.2 var(--text); margin-bottom: 16px; text-wrap: balance; }
 :lang(en) h2 { font: 600 clamp(25px, min(2.9vw, 4.6svh), 40px)/1.22 var(--display); letter-spacing: -.03em; }
 section p { text-wrap: pretty; }
@@ -56,13 +56,13 @@ h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.0
 .toy canvas { display: block; width: 100%; height: clamp(190px, 33svh, 290px); touch-action: pan-y; cursor: pointer; }
 .toy figcaption { font-size: 14px; line-height: 1.5; color: var(--soft); font-variant-numeric: tabular-nums; }
 .toy canvas.tall { height: clamp(220px, 31svh, 330px); }
-.journal-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: clamp(28px, 5vw, 72px); align-items: center; }
+.journal-stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 480px); gap: clamp(28px, 5vw, 72px); align-items: center; }
 .stage-media { display: grid; place-items: center; }
 .stage-media video {
-  width: min(100%, 315px); max-height: 76svh; aspect-ratio: 9 / 16; object-fit: cover;
-  border-radius: 20px; background: #0c0a0b;
+  width: min(100%, 390px); max-height: 82svh; aspect-ratio: 9 / 16; object-fit: cover;
+  border-radius: 22px; background: #0c0a0b;
   border: 1px solid rgba(255, 90, 60, .35);
-  box-shadow: 0 0 56px rgba(255, 90, 60, .18), 0 22px 54px rgba(0, 0, 0, .78);
+  box-shadow: 0 0 64px rgba(255, 90, 60, .2), 0 24px 60px rgba(0, 0, 0, .8);
 }
 .stage-copy .links { margin-top: 22px; }
 #clinostat .links, #award .links, #bioreactor .links { margin-top: 16px; }
@@ -151,7 +151,7 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
   .toy { margin-top: 16px; }
   .toy:not(.gravity) canvas { height: clamp(160px, 27svh, 230px); }
   .toy canvas.tall { height: clamp(190px, 28svh, 250px); }
-  .stage-media video { width: min(100%, 275px); max-height: 74svh; }
+  .stage-media video { width: min(100%, 325px); max-height: 80svh; }
   #award .first { margin-bottom: 10px; }
   .bento { grid-template-rows: 148px 128px; margin-top: 12px; }
   .duo { height: 225px; margin-top: 14px; }
