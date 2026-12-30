@@ -12,6 +12,7 @@ import { startParticles } from './engine/particles.js'
 import { reducedMotion } from './engine/loop.js'
 import { CommandPalette } from './components/CommandPalette.jsx'
 import { GrowthChart } from './components/GrowthChart.jsx'
+import { HeroOrbit } from './components/HeroOrbit.jsx'
 import { HandoverToy, JournalStage, SwarmToy } from './components/Toys.jsx'
 
 const SECTIONS = ['hero', 'uav', 'award', 'bioreactor', 'clinostat', 'journal', 'handover', 'life', 'about']
@@ -258,6 +259,8 @@ export default function App() {
           </a>
         ))}
       </nav>
+
+      <HeroOrbit t={t} />
 
       <main ref={main}>
         <section id="hero">

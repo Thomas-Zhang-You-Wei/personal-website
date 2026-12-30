@@ -26,6 +26,7 @@ export const T = {
     switchTo: 'EN',
     contact: '聯絡我',
     nav: '章節',
+    orbitLabel: '章節軌道總覽',
     copyEmailHint: '點擊複製 Email：aaathomas920411@gmail.com',
     emailCopied: '✓ 已複製 Email：aaathomas920411@gmail.com',
     cmd: {
@@ -147,6 +148,7 @@ export const T = {
     switchTo: '中文',
     contact: 'Contact',
     nav: 'Sections',
+    orbitLabel: 'Chapter orbit overview',
     copyEmailHint: 'Copy email: aaathomas920411@gmail.com',
     emailCopied: '✓ Email copied: aaathomas920411@gmail.com',
     cmd: {

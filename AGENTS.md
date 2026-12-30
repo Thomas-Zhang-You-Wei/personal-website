@@ -22,6 +22,7 @@ Architecture and editing conventions for maintainers and AI assistants working o
 | Interactive 2D canvas animations | `src/engine/toys.js` |
 | Interactive panels & controls | `src/components/Toys.jsx` |
 | Command palette (`⌘K` / `Ctrl+K`) | `src/components/CommandPalette.jsx` |
+| Hero chapter orbit overview | `src/components/HeroOrbit.jsx` |
 | Optional measured growth chart | `src/components/GrowthChart.jsx` |
 | Styles & responsive layout | `src/index.css` |
 | Images, video, OG preview | `src/assets/`, `public/` |
