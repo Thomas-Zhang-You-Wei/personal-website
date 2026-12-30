@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import profilePhoto from './assets/profile.jpg'
 import runspacePhoto from './assets/runspace.jpg'
+import spaceCanaryPhoto from './assets/space-canary-hw.jpg'
+import podcastPhoto from './assets/runspace-podcast.jpg'
+import labPhoto from './assets/lab-astaxanthin.jpg'
+import pioreactorPhoto from './assets/pioreactor-hw.jpg'
 import { LINKS, T } from './content.jsx'
 import { startParticles } from './engine/particles.js'
 import { reducedMotion } from './engine/loop.js'
@@ -45,6 +49,7 @@ function Project({ id, t, children }) {
 export default function App() {
   const [lang, setLang] = useState(initialLang)
   const [current, setCurrent] = useState(0)
+  const [clinoClip, setClinoClip] = useState(0)
   const canvas = useRef(null)
   const main = useRef(null)
   const t = T[lang]
@@ -101,9 +106,20 @@ export default function App() {
             <p className="first" aria-hidden="true">1st</p>
             <h2>{t.award.title}</h2>
             <p>{t.award.body}</p>
-            <a className="shot" href={LINKS.runspace} target="_blank" rel="noreferrer">
-              <img src={runspacePhoto} alt={t.award.photo} width="1640" height="981" loading="lazy" />
-            </a>
+            <div className="bento">
+              <a className="shot" href={LINKS.runspace} target="_blank" rel="noreferrer">
+                <img src={runspacePhoto} alt={t.award.photo} width="1640" height="981" loading="lazy" />
+                <span>{t.award.labels[0]}</span>
+              </a>
+              <figure className="shot tall">
+                <img src={spaceCanaryPhoto} alt={t.award.hwPhoto} width="960" height="1280" loading="lazy" />
+                <figcaption>{t.award.labels[1]}</figcaption>
+              </figure>
+              <figure className="shot">
+                <img src={podcastPhoto} alt={t.award.podcastPhoto} width="960" height="540" loading="lazy" />
+                <figcaption>{t.award.labels[2]}</figcaption>
+              </figure>
+            </div>
             <p className="links">
               <a href={LINKS.runspace} target="_blank" rel="noreferrer">{t.award.post}</a>
               <a href={LINKS.businessweekly} target="_blank" rel="noreferrer">{t.award.press}</a>
@@ -112,6 +128,16 @@ export default function App() {
         </section>
 
         <Project id="bioreactor" t={t.bioreactor}>
+          <div className="duo">
+            <figure className="shot">
+              <img src={labPhoto} alt={t.bioreactor.labPhoto} width="865" height="578" loading="lazy" />
+              <figcaption>{t.bioreactor.labels[0]}</figcaption>
+            </figure>
+            <figure className="shot hw">
+              <img src={pioreactorPhoto} alt={t.bioreactor.hwPhoto} width="960" height="1280" loading="lazy" />
+              <figcaption>{t.bioreactor.labels[1]}</figcaption>
+            </figure>
+          </div>
           <GrowthChart t={t.bioreactor} fallback={null} />
           <p className="links"><a href={LINKS.pioreactor} target="_blank" rel="noreferrer">{t.bioreactor.link}</a></p>
         </Project>
@@ -134,8 +160,21 @@ export default function App() {
         <Project id="clinostat" t={t.clinostat}>
           <div className="pair">
             <ClinostatToy t={t.clinostat} />
-            <video src={`${import.meta.env.BASE_URL}clinostat.mp4`} aria-label={t.clinostat.video}
-              autoPlay={!still} controls={still} loop muted playsInline />
+            <div className="clip-box">
+              <video
+                key={clinoClip}
+                src={`${import.meta.env.BASE_URL}${clinoClip ? 'clinostat-build.mp4' : 'clinostat.mp4'}`}
+                aria-label={t.clinostat.videos[clinoClip]}
+                autoPlay={!still} controls={still} loop muted playsInline
+              />
+              <div className="segment mini" role="group" aria-label={t.clinostat.clipLabel}>
+                {[0, 1].map((idx) => (
+                  <button key={idx} type="button" aria-pressed={clinoClip === idx} onClick={() => setClinoClip(idx)}>
+                    {t.clinostat.clips[idx]}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
           <p className="links"><a href={LINKS.clinostat} target="_blank" rel="noreferrer">{t.clinostat.repo}</a></p>
         </Project>

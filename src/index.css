@@ -90,14 +90,26 @@ h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.0
 .gravity .sliders, .gravity figcaption { grid-column: 1 / -1; }
 .sliders label { display: grid; grid-template-columns: 6.2em 1fr; align-items: center; font-size: 15px; font-weight: 700; }
 input[type=range] { width: 100%; height: 40px; margin: 0; accent-color: var(--red); cursor: pointer; }
-.pair { display: grid; grid-template-columns: 1fr 150px; gap: 14px; margin-top: 24px; align-items: stretch; }
+.pair { display: grid; grid-template-columns: 1fr 158px; gap: 14px; margin-top: 24px; align-items: stretch; }
 .pair .toy { margin: 0; }
-.pair video { width: 100%; height: 100%; min-height: 0; max-height: 290px; object-fit: cover; border-radius: 18px; overflow: hidden; background: var(--panel); }
+.clip-box { display: grid; grid-template-rows: 1fr auto; gap: 8px; min-height: 0; }
+.clip-box video { width: 100%; height: 100%; min-height: 0; max-height: 240px; object-fit: cover; border-radius: 16px; overflow: hidden; background: var(--panel); }
+.segment.mini { justify-content: center; padding: 3px; }
+.segment.mini button { font-size: 13px; padding: 6px 12px; min-height: 32px; flex: 1; }
 
 .first { font: 700 clamp(76px, min(9vw, 15svh), 130px)/.85 var(--display); letter-spacing: -.06em; color: var(--red); margin-bottom: 18px; }
-#award .shot { display: inline-block; margin-top: 18px; }
-#award img { width: 420px; transition: scale .4s; }
-#award .shot:hover img { scale: 1.02; }
+.bento { display: grid; grid-template-columns: 1.32fr 1fr; grid-template-rows: 142px 122px; gap: 10px; margin-top: 18px; }
+.bento .tall { grid-row: 1 / 3; }
+.duo { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 18px; height: 215px; }
+.shot { position: relative; display: block; overflow: hidden; border-radius: 12px; background: var(--panel); height: 100%; }
+.shot img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; transition: scale .4s; }
+.shot.hw img { object-position: 50% 42%; }
+.shot:hover img { scale: 1.03; }
+.shot span, .shot figcaption {
+  position: absolute; left: 8px; bottom: 8px; padding: 3px 9px; border-radius: 99px;
+  background: rgba(12, 10, 11, .76); color: var(--paper); font-size: 12px; line-height: 1.4;
+  backdrop-filter: blur(4px);
+}
 .portrait { width: 104px; height: 104px; object-fit: cover; object-position: 50% 12%; border-radius: 50%; flex: none; }
 .head { display: flex; align-items: center; gap: 20px; margin-bottom: 22px; }
 .head h2 { margin: 0; }
@@ -119,8 +131,9 @@ footer { margin-top: 18px; font-size: 14px; color: #b3a5a1; }
   .toy canvas.tall { height: clamp(190px, 28svh, 250px); }
   .reel { grid-template-columns: 175px 1fr; gap: 16px; }
   #award .first { margin-bottom: 10px; }
-  #award .shot { margin-top: 12px; }
-  #award img { width: 380px; }
+  .bento { grid-template-rows: 126px 110px; margin-top: 12px; }
+  .duo { height: 190px; margin-top: 14px; }
+  .clip-box video { max-height: 220px; }
   #about > div { font-size: 16px; }
   #about dd { font-size: 14px; }
   #about .head { margin-bottom: 14px; }
@@ -137,8 +150,13 @@ footer { margin-top: 18px; font-size: 14px; color: #b3a5a1; }
 }
 @media (max-width: 480px) {
   .pair, .reel { grid-template-columns: 1fr; }
-  .pair video { height: 220px; }
+  .clip-box video { height: 240px; max-height: 240px; }
   .reel video { max-width: 260px; margin-inline: auto; }
+  .bento { grid-template-columns: 1fr 1fr; grid-template-rows: 185px 145px; }
+  .bento > a.shot { grid-column: 1 / -1; }
+  .bento .tall { grid-row: auto; }
+  .duo { grid-template-columns: 1fr; height: auto; }
+  .duo .shot { height: 200px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
