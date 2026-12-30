@@ -4,7 +4,7 @@
 
 [Live Site](https://thomas-zhang-you-wei.github.io/personal-website/) · [LinkedIn](https://www.linkedin.com/in/yuwei-thomas/) · [GitHub](https://github.com/Thomas-Zhang-You-Wei) · [Email](mailto:aaathomas920411@gmail.com)
 
-[![Personal Website Preview](./public/og.jpg)](https://thomas-zhang-you-wei.github.io/personal-website/)
+[![Personal Website Preview](https://thomas-zhang-you-wei.github.io/personal-website/og.jpg)](https://thomas-zhang-you-wei.github.io/personal-website/)
 
 ## About Me
 
@@ -22,21 +22,5 @@ I'm a Master's student in **Electrical Engineering (Master Program of Cybersecur
 
 This repository hosts the source code for my bilingual (**EN / 繁體中文**) interactive personal website:
 
-- **Stack**: React 19, Vite, plain CSS, and a custom **native WebGL** particle engine (no third-party runtime animation libraries).
-- **Interactive Demos**: Scroll-driven 3D particle morphing paired with hands-on 2D Canvas panels and walkthrough media for UAV swarm slot scheduling, multi-agent workflow collaboration, dual-axis clinostat microgravity simulation, and LEO satellite handover.
-
-## Local Development
-
-```bash
-npm install
-npm run dev
-```
-
-Build and lint:
-
-```bash
-npm run lint
-npm run build
-```
-
-Pushes to `main` automatically build and deploy to GitHub Pages via `.github/workflows/deploy.yml`.
+- **Stack**: React 19, Vite, plain CSS, and a custom **native WebGL** particle engine (zero third-party runtime animation libraries).
+- **Interactive Demos**: Scroll-driven 3D particle morphing paired with interactive 2D Canvas panels, hardware walkthroughs, smart chapter navigation, and a `⌘K` command palette covering UAV swarm slot scheduling, Pioreactor fed-batch automation, dual-axis clinostat microgravity, multi-agent skills, and LEO satellite handover.
