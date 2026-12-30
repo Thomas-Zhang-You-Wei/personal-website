@@ -35,32 +35,6 @@ export function SwarmToy({ t }) {
   )
 }
 
-export function JournalToy({ t }) {
-  const [count, setCount] = useState(1)
-  const done = count === t.entries.length
-
-  return (
-    <figure className="toy journal">
-      <ol reversed start={count} aria-live="polite">
-        {t.entries.slice(Math.max(0, count - 2), count).reverse().map((entry) => (
-          <li key={entry.did} data-agent={entry.agent}>
-            <b>{entry.agent}</b>
-            <dl>
-              {['did', 'verify', 'handoff'].map((field) => (
-                <div key={field}><dt>{field}</dt><dd>{entry[field]}</dd></div>
-              ))}
-            </dl>
-          </li>
-        ))}
-      </ol>
-      <div className="controls spread">
-        <figcaption>{t.hint}</figcaption>
-        <button type="button" onClick={() => setCount(done ? 1 : count + 1)}>{done ? t.again : t.action}</button>
-      </div>
-    </figure>
-  )
-}
-
 export function HandoverToy({ t }) {
   const canvas = useRef(null)
   const toy = useRef(null)

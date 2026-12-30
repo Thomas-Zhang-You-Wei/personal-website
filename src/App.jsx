@@ -5,7 +5,7 @@ import { LINKS, T } from './content.jsx'
 import { startParticles } from './engine/particles.js'
 import { reducedMotion } from './engine/loop.js'
 import { GrowthChart } from './components/GrowthChart.jsx'
-import { ClinostatToy, HandoverToy, JournalToy, SwarmToy } from './components/Toys.jsx'
+import { ClinostatToy, HandoverToy, SwarmToy } from './components/Toys.jsx'
 
 const SECTIONS = ['hero', 'uav', 'award', 'bioreactor', 'journal', 'clinostat', 'handover', 'about']
 
@@ -116,8 +116,20 @@ export default function App() {
           <p className="links"><a href={LINKS.pioreactor} target="_blank" rel="noreferrer">{t.bioreactor.link}</a></p>
         </Project>
         <Project id="journal" t={t.journal}>
-          <JournalToy t={t.journal} />
-          <p className="links"><a href={LINKS.journal} target="_blank" rel="noreferrer">{t.journal.repo}</a></p>
+          <figure className="toy reel">
+            <video
+              src={`${import.meta.env.BASE_URL}journal-demo.mp4`}
+              poster={`${import.meta.env.BASE_URL}journal-poster.jpg`}
+              aria-label={t.journal.video}
+              controls
+              playsInline
+              preload="metadata"
+            />
+            <div className="reel-meta">
+              <figcaption>{t.journal.caption}</figcaption>
+              <p className="links"><a href={LINKS.journal} target="_blank" rel="noreferrer">{t.journal.repo}</a></p>
+            </div>
+          </figure>
         </Project>
         <Project id="clinostat" t={t.clinostat}>
           <div className="pair">

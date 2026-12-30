@@ -55,15 +55,10 @@ h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.0
 .toy canvas { display: block; width: 100%; height: clamp(190px, 33svh, 290px); touch-action: pan-y; cursor: pointer; }
 .toy figcaption { font-size: 14px; line-height: 1.5; color: var(--soft); font-variant-numeric: tabular-nums; }
 .toy canvas.tall { height: clamp(220px, 31svh, 330px); }
-.journal ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.journal li { padding: 10px 14px; border-radius: 12px; background: #2a2021; font-size: 14px; line-height: 1.5; }
-.journal li > b { display: inline-block; padding: 1px 10px; border-radius: 99px; background: var(--paper); color: var(--ink); }
-.journal li[data-agent=Codex] > b { background: var(--red); }
-.journal dl { display: grid; grid-template-columns: 1fr; gap: 2px; margin: 6px 0 0; }
-.journal dl div { display: grid; grid-template-columns: 5em 1fr; }
-.journal dt { font-weight: 400; color: var(--soft); line-height: 1.5; }
-.journal dd { font-size: 14px; line-height: 1.5; color: var(--paper); }
-#journal .links, #clinostat .links, #award .links, #bioreactor .links { margin-top: 16px; }
+.reel { display: grid; grid-template-columns: 205px 1fr; gap: 18px; align-items: center; }
+.reel video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 12px; background: #0c0a0b; }
+.reel-meta { display: grid; gap: 16px; align-content: center; }
+#clinostat .links, #award .links, #bioreactor .links { margin-top: 16px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-bottom: 10px; }
 .legend b { color: var(--paper); margin-right: auto; }
 .chart i { display: inline-block; width: 14px; height: 3px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
@@ -122,6 +117,7 @@ footer { margin-top: 18px; font-size: 14px; color: #b3a5a1; }
   .toy { margin-top: 16px; }
   .toy:not(.gravity) canvas { height: clamp(160px, 27svh, 230px); }
   .toy canvas.tall { height: clamp(190px, 28svh, 250px); }
+  .reel { grid-template-columns: 175px 1fr; gap: 16px; }
   #award .first { margin-bottom: 10px; }
   #award .shot { margin-top: 12px; }
   #award img { width: 380px; }
@@ -140,8 +136,9 @@ footer { margin-top: 18px; font-size: 14px; color: #b3a5a1; }
   #about { padding-bottom: 0; }
 }
 @media (max-width: 480px) {
-  .pair { grid-template-columns: 1fr; }
+  .pair, .reel { grid-template-columns: 1fr; }
   .pair video { height: 220px; }
+  .reel video { max-width: 260px; margin-inline: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
