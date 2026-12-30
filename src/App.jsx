@@ -1,13 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
-import { Circuitry, Flask, Network, Handshake, Trophy, Broadcast, Dna, Rocket, Robot, FolderOpen, X, SignIn, UserPlus, SignOut, ChatText } from '@phosphor-icons/react'
+import { useState, useEffect } from 'react'
+import { Circuitry, Flask, Network, Handshake, Trophy, Broadcast, Dna, Rocket, Robot, FolderOpen } from '@phosphor-icons/react'
 import profilePhoto from './assets/profile.jpg'
 import runspaceImg from './assets/runspace.jpg'
 import { T } from './content.jsx'
 
-// GitHub Pages only serves static files, so login and the guestbook are hidden there.
-// They stay on for `npm run dev` and `npm run build:server`, which have the backend.
-const HAS_BACKEND = import.meta.env.MODE !== 'production'
-const TAB_IDS = ['about', 'projects', 'achievements', 'experiments', ...(HAS_BACKEND ? ['guestbook'] : [])]
+const TAB_IDS = ['about', 'projects', 'achievements', 'experiments']
 
 const tabFromHash = () => Math.max(0, TAB_IDS.indexOf(window.location.hash.slice(1)))
 const initialLang = () => {
@@ -28,152 +25,8 @@ const Tag = ({ children }) => (
   </span>
 )
 
-function Avatar({ user, size = 10 }) {
-  const cls = `w-${size} h-${size} rounded-full object-cover border border-[#d6cfc4] flex-shrink-0`
-  if (user?.avatar_filename) {
-    return <img src={`/uploads/${user.avatar_filename}`} alt={user.username} className={cls} />
-  }
-  return (
-    <div className={`${cls} bg-[#e8e2da] flex items-center justify-center`}>
-      <span className="text-sm font-medium text-[#78716c] select-none">
-        {(user?.username?.[0] ?? '?').toUpperCase()}
-      </span>
-    </div>
-  )
-}
-
 const iconList = [Circuitry, Flask, Network, Handshake]
 const interestIcons = [Broadcast, Dna, Rocket, Robot]
-
-/* ── Auth Modal ────────────────────────────────────────────────── */
-function AuthModal({ mode, setMode, onClose, onSuccess, lang }) {
-  const t = T[lang].auth
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [avatarFile, setAvatarFile] = useState(null)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setError('')
-    setLoading(true)
-    try {
-      if (mode === 'login') {
-        const r = await fetch('/api/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password }),
-          credentials: 'include',
-        })
-        const data = await r.json()
-        if (!r.ok) { setError(data.detail || t.loginTitle + ' failed'); return }
-        onSuccess(data)
-      } else {
-        const fd = new FormData()
-        fd.append('username', username)
-        fd.append('password', password)
-        if (avatarFile) fd.append('avatar', avatarFile)
-        const r = await fetch('/api/register', { method: 'POST', body: fd, credentials: 'include' })
-        const data = await r.json()
-        if (!r.ok) { setError(data.detail || t.registerTitle + ' failed'); return }
-        // Auto-login after register
-        const lr = await fetch('/api/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password }),
-          credentials: 'include',
-        })
-        const ldata = await lr.json()
-        if (!lr.ok) { setError(ldata.detail || 'Login failed'); return }
-        onSuccess(ldata)
-      }
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1917]/60 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="bg-[#f7f3ed] border border-[#d6cfc4] w-full max-w-sm mx-4">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#d6cfc4]">
-          <h2 className="text-base font-semibold text-[#1c1917]" style={{ fontFamily: 'var(--font-serif)' }}>
-            {mode === 'login' ? t.loginTitle : t.registerTitle}
-          </h2>
-          <button onClick={onClose} aria-label={t.close} className="text-[#78716c] hover:text-[#1c1917] transition-colors p-1">
-            <X size={16} />
-          </button>
-        </div>
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#78716c] block mb-1.5">
-              {t.usernameLabel}
-            </label>
-            <input
-              type="text" value={username} onChange={e => setUsername(e.target.value)}
-              required minLength={3} maxLength={50} autoComplete="username"
-              className="w-full border border-[#d6cfc4] bg-white px-3 py-2 text-sm text-[#1c1917]
-                         focus:outline-none focus:border-[#9a3412] transition-colors"
-            />
-          </div>
-          <div>
-            <label className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#78716c] block mb-1.5">
-              {t.passwordLabel}
-            </label>
-            <input
-              type="password" value={password} onChange={e => setPassword(e.target.value)}
-              required minLength={6} maxLength={100} autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              className="w-full border border-[#d6cfc4] bg-white px-3 py-2 text-sm text-[#1c1917]
-                         focus:outline-none focus:border-[#9a3412] transition-colors"
-            />
-          </div>
-          {mode === 'register' && (
-            <div>
-              <label className="text-[11px] font-medium tracking-[0.18em] uppercase text-[#78716c] block mb-1.5">
-                {t.avatarLabel} <span className="normal-case tracking-normal text-[#78716c]">({t.optional})</span>
-              </label>
-              <input
-                type="file" accept=".jpg,.jpeg,.png"
-                onChange={e => setAvatarFile(e.target.files[0] ?? null)}
-                className="w-full text-sm text-[#78716c]
-                           file:mr-3 file:py-1.5 file:px-3 file:border file:border-[#d6cfc4]
-                           file:text-xs file:text-[#78716c] file:bg-white file:cursor-pointer
-                           hover:file:bg-[#faf8f4] file:transition-colors"
-              />
-            </div>
-          )}
-          {error && (
-            <p className="text-xs text-[#9a3412] bg-[#9a3412]/5 border border-[#9a3412]/20 px-3 py-2">
-              {error}
-            </p>
-          )}
-          <button
-            type="submit" disabled={loading}
-            className="w-full py-2.5 text-xs font-medium tracking-widest uppercase
-                       border border-[#9a3412] text-[#9a3412]
-                       hover:bg-[#9a3412] hover:text-white transition-colors
-                       disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {loading ? t.loading : (mode === 'login' ? t.loginTitle : t.registerTitle)}
-          </button>
-          <p className="text-xs text-center text-[#78716c]">
-            {mode === 'login' ? t.noAccount : t.hasAccount}{' '}
-            <button
-              type="button"
-              onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}
-              className="text-[#9a3412] hover:underline"
-            >
-              {mode === 'login' ? t.registerTitle : t.loginTitle}
-            </button>
-          </p>
-        </form>
-      </div>
-    </div>
-  )
-}
 
 /* ── About ──────────────────────────────────────────────────────── */
 function AboutTab({ lang }) {
@@ -329,168 +182,12 @@ function ExperimentsTab({ lang }) {
   )
 }
 
-/* ── Guestbook ──────────────────────────────────────────────────── */
-function GuestbookTab({ lang, user, openModal }) {
-  const t = T[lang].guestbook
-  const [messages, setMessages] = useState([])
-  const [content, setContent] = useState('')
-  const [posting, setPosting] = useState(false)
-  const textareaRef = useRef(null)
-
-  useEffect(() => {
-    fetch('/api/messages', { credentials: 'include' })
-      .then(r => r.ok ? r.json() : [])
-      .then(setMessages)
-      .catch(() => setMessages([]))
-  }, [])
-
-  const postMessage = async () => {
-    if (!content.trim() || posting) return
-    setPosting(true)
-    try {
-      const r = await fetch('/api/messages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: content.trim() }),
-        credentials: 'include',
-      })
-      if (r.ok) {
-        const msg = await r.json()
-        setMessages(prev => [msg, ...prev])
-        setContent('')
-      }
-    } finally {
-      setPosting(false)
-    }
-  }
-
-  const deleteMessage = async (id) => {
-    const r = await fetch(`/api/messages/${id}`, { method: 'DELETE', credentials: 'include' })
-    if (r.ok) setMessages(prev => prev.filter(m => m.id !== id))
-  }
-
-  const handleKey = (e) => {
-    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) postMessage()
-  }
-
-  return (
-    <div className="animate-tab space-y-4">
-      {/* Input box */}
-      {user ? (
-        <div className="bg-white border border-[#d6cfc4] p-5">
-          <div className="flex gap-3 mb-3">
-            <Avatar user={user} size={9} />
-            <textarea
-              ref={textareaRef}
-              value={content}
-              onChange={e => setContent(e.target.value)}
-              onKeyDown={handleKey}
-              placeholder={t.inputPlaceholder}
-              maxLength={1000}
-              rows={3}
-              className="flex-1 border border-[#d6cfc4] bg-[#faf8f4] px-3 py-2 text-sm text-[#44403c]
-                         leading-relaxed resize-none focus:outline-none focus:border-[#9a3412]
-                         transition-colors placeholder:text-[#c4bdb5]"
-            />
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-[#78716c]">{t.charCount(content.length)}</span>
-            <button
-              onClick={postMessage}
-              disabled={posting || !content.trim()}
-              className="flex items-center gap-1.5 px-4 py-1.5 text-xs font-medium tracking-widest uppercase
-                         border border-[#9a3412] text-[#9a3412]
-                         hover:bg-[#9a3412] hover:text-white transition-colors
-                         disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <ChatText size={13} weight="duotone" />
-              {t.submit}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="bg-white border border-[#d6cfc4] p-6 text-center space-y-3">
-          <p className="text-sm text-[#78716c]">{t.loginPrompt}</p>
-          <div className="flex gap-2 justify-center">
-            <button
-              onClick={() => openModal('login')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium tracking-wide
-                         border border-[#1c1917] text-[#1c1917] hover:bg-[#1c1917] hover:text-white transition-colors"
-            >
-              <SignIn size={13} />
-              {T[lang].auth.loginTitle}
-            </button>
-            <button
-              onClick={() => openModal('register')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium tracking-wide
-                         border border-[#9a3412] text-[#9a3412] hover:bg-[#9a3412] hover:text-white transition-colors"
-            >
-              <UserPlus size={13} />
-              {T[lang].auth.registerTitle}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Messages */}
-      <div className="border border-[#d6cfc4] divide-y divide-[#d6cfc4]">
-        {messages.length === 0 ? (
-          <div className="bg-white p-10 text-center">
-            <p className="text-sm text-[#78716c] italic">{t.empty}</p>
-          </div>
-        ) : messages.map(msg => (
-          <div key={msg.id}
-            className="bg-white p-5 flex gap-4 hover:bg-[#faf8f4] transition-colors group">
-            {/* Left: avatar */}
-            <div className="flex-shrink-0 pt-0.5">
-              <Avatar user={msg.author} size={10} />
-            </div>
-            {/* Right: content */}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
-                <span className="text-sm font-medium text-[#1c1917]">{msg.author.username}</span>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-[#78716c]">
-                    {new Date(msg.created_at).toLocaleString()}
-                  </span>
-                  {msg.is_own && (
-                    <button
-                      onClick={() => deleteMessage(msg.id)}
-                      className="text-xs text-[#78716c] hover:text-[#9a3412] transition-colors
-                                 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
-                    >
-                      {t.deleteBtn}
-                    </button>
-                  )}
-                </div>
-              </div>
-              <p className="text-sm text-[#44403c] leading-relaxed break-words">{msg.content}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 /* ── Root ───────────────────────────────────────────────────────── */
 export default function App() {
   const [lang, setLang] = useState(initialLang)
   const [activeTab, setActiveTab] = useState(tabFromHash)
   const [animKey, setAnimKey] = useState(0)
-  const [user, setUser] = useState(null)
-  const [showModal, setShowModal] = useState(false)
-  const [modalMode, setModalMode] = useState('login')
   const t = T[lang]
-
-  // Check if already logged in via cookie on mount
-  useEffect(() => {
-    if (!HAS_BACKEND) return
-    fetch('/api/me', { credentials: 'include' })
-      .then(r => r.ok ? r.json() : null)
-      .then(u => u && setUser(u))
-      .catch(() => {})
-  }, [])
 
   // The tab lives in the URL hash, so tabs can be linked to and the back button works
   useEffect(() => {
@@ -512,21 +209,6 @@ export default function App() {
     setAnimKey(k => k + 1)
   }
 
-  const openModal = (mode) => {
-    setModalMode(mode)
-    setShowModal(true)
-  }
-
-  const handleAuthSuccess = (userData) => {
-    setUser(userData)
-    setShowModal(false)
-  }
-
-  const handleLogout = async () => {
-    await fetch('/api/logout', { method: 'POST', credentials: 'include' })
-    setUser(null)
-  }
-
   const emailHref = `mailto:aaathomas920411@gmail.com?subject=${encodeURIComponent(t.emailSubject)}&body=${encodeURIComponent(t.emailBody)}`
 
   return (
@@ -538,45 +220,6 @@ export default function App() {
 
           {/* Top-right controls */}
           <div className="absolute top-4 right-4 flex items-center gap-2 sm:top-6 sm:right-8">
-            {HAS_BACKEND && (user ? (
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5 px-2 py-1 border border-[#d6cfc4] bg-white">
-                  <Avatar user={user} size={5} />
-                  <span className="text-[11px] text-[#78716c] max-w-[80px] truncate">{user.username}</span>
-                </div>
-                <button
-                  onClick={handleLogout}
-                  title={t.auth.logout}
-                  className="flex items-center gap-1 text-[11px] font-medium tracking-widest uppercase
-                             px-2.5 py-1.5 border border-[#d6cfc4] text-[#78716c]
-                             hover:border-[#9a3412] hover:text-[#9a3412] transition-colors duration-200"
-                >
-                  <SignOut size={12} />
-                  {t.auth.logout}
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => openModal('login')}
-                  className="flex items-center gap-1 text-[11px] font-medium tracking-widest uppercase
-                             px-2.5 py-1.5 border border-[#d6cfc4] text-[#78716c]
-                             hover:border-[#1c1917] hover:text-[#1c1917] transition-colors duration-200"
-                >
-                  <SignIn size={12} />
-                  {t.auth.loginBtn}
-                </button>
-                <button
-                  onClick={() => openModal('register')}
-                  className="flex items-center gap-1 text-[11px] font-medium tracking-widest uppercase
-                             px-2.5 py-1.5 border border-[#9a3412] text-[#9a3412]
-                             hover:bg-[#9a3412] hover:text-white transition-colors duration-200"
-                >
-                  <UserPlus size={12} />
-                  {t.auth.registerBtn}
-                </button>
-              </div>
-            ))}
             <button
               onClick={toggleLang}
               className="text-[11px] font-medium tracking-widest uppercase
@@ -635,7 +278,7 @@ export default function App() {
         {/* ── Tab Nav ── */}
         <nav className="sticky top-0 z-10 border-b border-[#d6cfc4] bg-[#f7f3ed]/90 backdrop-blur-sm px-2 sm:px-10 overflow-x-auto">
           <div className="flex min-w-max">
-            {t.tabs.slice(0, TAB_IDS.length).map((tab, i) => (
+            {t.tabs.map((tab, i) => (
               <a key={tab} aria-current={activeTab === i ? 'page' : undefined} href={`#${TAB_IDS[i]}`}
                 className={`relative px-3 py-4 text-[11px] font-medium tracking-[0.12em] uppercase
                             transition-colors duration-150 cursor-pointer whitespace-nowrap
@@ -654,7 +297,6 @@ export default function App() {
           {activeTab === 1 && <ProjectsTab lang={lang} />}
           {activeTab === 2 && <AchievementsTab lang={lang} />}
           {activeTab === 3 && <ExperimentsTab lang={lang} />}
-          {HAS_BACKEND && activeTab === 4 && <GuestbookTab lang={lang} user={user} openModal={openModal} />}
         </main>
 
         {/* ── Footer ── */}
@@ -664,16 +306,6 @@ export default function App() {
 
       </div>
 
-      {/* ── Auth Modal ── */}
-      {showModal && (
-        <AuthModal
-          mode={modalMode}
-          setMode={setModalMode}
-          onClose={() => setShowModal(false)}
-          onSuccess={handleAuthSuccess}
-          lang={lang}
-        />
-      )}
     </div>
   )
 }
