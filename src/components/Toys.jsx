@@ -1,6 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { createRover, createSwarm } from '../engine/toys.js'
 import { reducedMotion } from '../engine/loop.js'
+
+const EXPAND_ICON = (
+  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+  </svg>
+)
+
+const CLOSE_ICON = (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M18 6 6 18M6 6l12 12" />
+  </svg>
+)
 
 export function SwarmToy({ t }) {
   const canvas = useRef(null)
@@ -38,41 +51,119 @@ export function SwarmToy({ t }) {
 export function RoverToy({ t, photo }) {
   const canvas = useRef(null)
   const toy = useRef(null)
-  const [maze, setMaze] = useState(false)
-  const [readout, setReadout] = useState({ mode: 'line', irL: true, irR: true, cm: 28 })
+  const inlineVid = useRef(null)
+  const modalVid = useRef(null)
+  const [expanded, setExpanded] = useState(false)
+  const [readout, setReadout] = useState({ irL: true, irR: true })
+  const still = reducedMotion()
+  const videoSrc = `${import.meta.env.BASE_URL}rover-demo.mp4`
+  const posterSrc = `${import.meta.env.BASE_URL}rover-poster.jpg`
 
   useEffect(() => {
     toy.current = createRover(canvas.current, setReadout)
     return () => toy.current.destroy()
   }, [])
 
-  const choose = (value) => {
-    setMaze(value)
-    toy.current.setMaze(value)
-  }
+  useEffect(() => {
+    const el = inlineVid.current
+    if (!el || still || expanded) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) el.play().catch(() => {})
+        else el.pause()
+      },
+      { threshold: 0.25 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [expanded, still])
+
+  useEffect(() => {
+    if (!expanded) return
+    const prev = inlineVid.current
+    const full = modalVid.current
+    if (prev) prev.pause()
+    if (full) {
+      if (prev && Number.isFinite(prev.currentTime)) full.currentTime = prev.currentTime
+      full.play().catch(() => {})
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape') setExpanded(false)
+    }
+    addEventListener('keydown', onKey)
+    return () => {
+      removeEventListener('keydown', onKey)
+      if (prev && full && Number.isFinite(full.currentTime)) prev.currentTime = full.currentTime
+    }
+  }, [expanded])
 
   return (
-    <div className="rover-grid">
-      <figure className="toy">
-        <canvas ref={canvas} role="img" aria-label={t.canvas} />
-        <figcaption>
-          {readout.mode === 'maze' ? t.statMaze(readout.cm) : t.statLine(readout.irL, readout.irR)}
-        </figcaption>
-        <div className="controls">
-          <div className="segment" role="group" aria-label={t.modeLabel}>
-            {[false, true].map((value) => (
-              <button key={String(value)} type="button" aria-pressed={maze === value} onClick={() => choose(value)}>
-                {t.modes[Number(value)]}
-              </button>
-            ))}
+    <>
+      <div className="rover-grid">
+        <figure className="toy">
+          <canvas ref={canvas} role="img" aria-label={t.canvas} />
+          <figcaption>{t.statLine(readout.irL, readout.irR)}</figcaption>
+        </figure>
+        <figure className="shot rover-video">
+          <video
+            ref={inlineVid}
+            src={videoSrc}
+            poster={posterSrc}
+            aria-label={t.video}
+            muted
+            loop
+            controls={still}
+            playsInline
+            preload="metadata"
+            onClick={() => setExpanded(true)}
+          />
+          <button
+            type="button"
+            className="vid-expand"
+            onClick={() => setExpanded(true)}
+            aria-label={t.expand}
+          >
+            {EXPAND_ICON}
+            {t.expand}
+          </button>
+        </figure>
+        <figure className="shot rover-hw">
+          <img src={photo} alt={t.hwPhoto} width="960" height="980" loading="lazy" />
+          <figcaption>{t.hwLabel}</figcaption>
+        </figure>
+      </div>
+
+      {expanded && createPortal(
+        <div
+          className="vid-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.video}
+          onClick={(e) => { if (e.target === e.currentTarget) setExpanded(false) }}
+        >
+          <div className="vid-lightbox-box">
+            <button
+              type="button"
+              className="vid-lightbox-close"
+              onClick={() => setExpanded(false)}
+              aria-label={t.closeVideo}
+            >
+              {CLOSE_ICON}
+            </button>
+            <video
+              ref={modalVid}
+              src={videoSrc}
+              poster={posterSrc}
+              aria-label={t.video}
+              controls
+              loop
+              playsInline
+            />
           </div>
-        </div>
-      </figure>
-      <figure className="shot rover-hw">
-        <img src={photo} alt={t.hwPhoto} width="960" height="980" loading="lazy" />
-        <figcaption>{t.hwLabel}</figcaption>
-      </figure>
-    </div>
+        </div>,
+        document.body,
+      )}
+    </>
   )
 }
 

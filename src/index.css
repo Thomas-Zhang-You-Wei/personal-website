@@ -73,6 +73,7 @@ main { position: relative; }
 section { min-height: 125vh; padding: 92px max(6vw, 20px) 10vh; display: flex; align-items: center; scroll-margin-top: -10vh; }
 section > div { width: 100%; max-width: clamp(500px, 48vw, 620px); }
 #award > div, #clinostat > div, #life > div { margin-left: auto; margin-right: 3vw; }
+#rover > div { max-width: clamp(560px, 53vw, 720px); }
 #journal > div { max-width: 1180px; margin-inline: auto; }
 h2 { font: 700 clamp(32px, min(4vw, 6.6svh), 54px)/1.2 var(--text); margin-bottom: 16px; text-wrap: balance; }
 :lang(en) h2 { font: 600 clamp(25px, min(2.9vw, 4.6svh), 40px)/1.22 var(--display); letter-spacing: -.03em; }
@@ -156,10 +157,42 @@ h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.0
 .toy canvas { display: block; width: 100%; height: clamp(190px, 33svh, 290px); touch-action: pan-y; cursor: pointer; }
 .toy figcaption { font-size: 14px; line-height: 1.5; color: var(--soft); font-variant-numeric: tabular-nums; }
 .toy canvas.tall { height: clamp(220px, 31svh, 330px); }
-.rover-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; margin-top: 20px; align-items: stretch; }
+.rover-grid { display: grid; grid-template-columns: 1.48fr 1fr; grid-template-rows: auto 156px; gap: 12px; margin-top: 20px; align-items: stretch; }
 .rover-grid .toy { margin-top: 0; display: flex; flex-direction: column; }
-.rover-grid .toy canvas { height: clamp(180px, 27svh, 230px); }
-.rover-hw img { object-position: 50% 52%; }
+.rover-grid .toy canvas { height: clamp(240px, 34svh, 300px); }
+.rover-video { grid-column: 2; grid-row: 1 / 3; min-height: 0; cursor: pointer; }
+.rover-video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.rover-hw { grid-column: 1; grid-row: 2; }
+.rover-hw img { object-position: 50% 58%; }
+.vid-expand {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 30px; padding: 5px 10px; border-radius: 99px;
+  border: 1px solid rgba(188, 226, 255, .28);
+  background: rgba(3, 9, 20, .74); backdrop-filter: blur(6px);
+  color: var(--paper); font: 600 12px/1 var(--text);
+}
+.vid-expand:hover { background: var(--accent); border-color: var(--accent); color: #041020; }
+.vid-lightbox {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+  padding: 20px; background: rgba(2, 6, 15, .84); backdrop-filter: blur(12px);
+}
+.vid-lightbox-box { position: relative; max-width: min(92vw, 480px); max-height: 88svh; }
+.vid-lightbox-box video {
+  display: block; max-width: 100%; max-height: 88svh; width: auto; height: auto;
+  border-radius: 18px; background: #030914;
+  border: 1px solid rgba(130, 231, 255, .38);
+  box-shadow: 0 0 64px rgba(103, 204, 255, .22), 0 28px 80px rgba(0, 0, 0, .82);
+}
+.vid-lightbox-close {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 38px; height: 38px; min-height: 38px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid rgba(188, 226, 255, .32);
+  background: rgba(3, 9, 20, .8); backdrop-filter: blur(8px);
+  color: var(--paper);
+}
+.vid-lightbox-close:hover { background: var(--accent); border-color: var(--accent); color: #041020; }
 .journal-stage { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 480px); gap: clamp(28px, 5vw, 72px); align-items: center; }
 .stage-media { display: grid; place-items: center; }
 .stage-media video {
@@ -207,7 +240,7 @@ h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.0
 .shot.lab img { object-position: 50% 68%; }
 .shot.hw img { object-position: 50% 42%; }
 .shot:hover img { scale: 1.03; }
-.shot span, .shot figcaption {
+.shot > span, .shot > figcaption {
   position: absolute; left: 8px; bottom: 8px; padding: 3px 9px; border-radius: 99px;
   background: rgba(3, 9, 20, .76); color: var(--paper); font-size: 12px; line-height: 1.4;
   backdrop-filter: blur(4px);
@@ -304,8 +337,11 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
   .toy { margin-top: 16px; }
   .toy canvas { height: clamp(160px, 27svh, 230px); }
   .toy canvas.tall { height: clamp(190px, 28svh, 250px); }
-  .rover-grid { margin-top: 14px; }
-  .rover-grid .toy canvas { height: clamp(150px, 23svh, 195px); }
+  #rover .tag { margin-bottom: 4px; }
+  #rover h2 { font-size: clamp(28px, min(3.4vw, 5.4svh), 42px); margin-bottom: 8px; }
+  .rover-grid { margin-top: 12px; gap: 10px; grid-template-rows: auto 120px; }
+  .rover-grid .toy { padding: 11px 12px; }
+  .rover-grid .toy canvas { height: clamp(210px, 30svh, 240px); }
   .stage-media video { width: min(100%, 325px); max-height: 80svh; }
   #award .first { margin-bottom: 10px; }
   .bento { grid-template-rows: 148px 128px; margin-top: 12px; }
@@ -331,7 +367,7 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
   .bar .cmd-text, .bar .cmd-trigger kbd { display: none; }
   .bar .cmd-trigger { padding: 0; width: 40px; min-height: 40px; justify-content: center; }
   section, #about { min-height: 0; padding: 56svh 0 14svh; scroll-margin-top: 0; }
-  section > div, #award > div, #clinostat > div, #journal > div, #life > div, #about > div { max-width: none; margin: 0; padding: 70px 34px 24px 20px; background: linear-gradient(#03091400, #030914e0 80px, #030914e0 90%, #03091400); }
+  section > div, #award > div, #clinostat > div, #journal > div, #rover > div, #life > div, #about > div { max-width: none; margin: 0; padding: 70px 34px 24px 20px; background: linear-gradient(#03091400, #030914e0 80px, #030914e0 90%, #03091400); }
   #journal { padding-top: 26svh; }
   .journal-stage { grid-template-columns: 1fr; gap: 22px; }
   .stage-copy { order: -1; }
@@ -356,8 +392,9 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
   .bento.award-bento .wide { grid-column: 1 / -1; }
   .bento.vid-bento { grid-template-rows: 260px 160px; }
   .bento.vid-bento .tall { grid-column: 1 / -1; grid-row: auto; }
-  .rover-grid { grid-template-columns: 1fr; }
-  .rover-hw { height: 220px; }
+  .rover-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+  .rover-video { grid-column: auto; grid-row: auto; aspect-ratio: 9 / 14; max-height: 64svh; }
+  .rover-hw { grid-column: auto; grid-row: auto; height: 210px; }
   .duo { grid-template-columns: 1fr 1fr; height: 230px; }
   .duo .shot { height: 100%; }
   .duo.vids { grid-template-columns: 1fr 1fr; height: 260px; }

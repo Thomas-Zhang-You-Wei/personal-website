@@ -2,54 +2,11 @@ import { INK, PAPER, ACCENT, RED, TAU, disc, pill, pointIn, startLoop } from './
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 
-const MAZE_WALLS = [
-  [0.06, 0.08, 0.94, 0.08],
-  [0.94, 0.08, 0.94, 0.92],
-  [0.94, 0.92, 0.06, 0.92],
-  [0.06, 0.92, 0.06, 0.08],
-  [0.06, 0.5, 0.36, 0.5],
-  [0.36, 0.28, 0.36, 0.72],
-  [0.36, 0.28, 0.7, 0.28],
-  [0.54, 0.5, 0.94, 0.5],
-  [0.54, 0.5, 0.54, 0.72],
-  [0.54, 0.72, 0.76, 0.72],
-]
-
-const MAZE_PATH = [
-  [0.2, 0.28],
-  [0.2, 0.18],
-  [0.82, 0.18],
-  [0.82, 0.39],
-  [0.45, 0.39],
-  [0.45, 0.82],
-  [0.85, 0.82],
-  [0.85, 0.61],
-  [0.64, 0.61],
-  [0.64, 0.82],
-  [0.2, 0.82],
-  [0.2, 0.66],
-]
-
-function rayHit(ox, oy, dx, dy, walls) {
-  let best = 1e6
-  for (const [x1, y1, x2, y2] of walls) {
-    const sx = x2 - x1
-    const sy = y2 - y1
-    const den = dx * sy - dy * sx
-    if (Math.abs(den) < 1e-6) continue
-    const qx = x1 - ox
-    const qy = y1 - oy
-    const t = (qx * sy - qy * sx) / den
-    const u = (qx * dy - qy * dx) / den
-    if (t > 0 && u >= 0 && u <= 1 && t < best) best = t
-  }
-  return best
-}
-
-function drawRoverBody(x, px, py, heading, irL, irR) {
+function drawRoverBody(x, px, py, heading, irL, irR, s = 1) {
   x.save()
   x.translate(px, py)
   x.rotate(heading)
+  x.scale(s, s)
   x.fillStyle = '#385980'
   for (const sy of [-12, 7]) {
     x.fillRect(-11, sy, 9, 5)
@@ -62,158 +19,244 @@ function drawRoverBody(x, px, py, heading, irL, irR) {
   x.restore()
 }
 
+function buildLineTrack() {
+  const PI = Math.PI
+  const line = (x0, y0, x1, y1, n = 16) =>
+    Array.from({ length: n }, (_, k) => [x0 + ((x1 - x0) * (k + 1)) / n, y0 + ((y1 - y0) * (k + 1)) / n])
+  const arc = (cx, cy, r, a0, a1, n = 22) =>
+    Array.from({ length: n }, (_, k) => {
+      const a = a0 + ((a1 - a0) * (k + 1)) / n
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]
+    })
+  const cubic = (p0, p1, p2, p3, n = 22) =>
+    Array.from({ length: n }, (_, k) => {
+      const t = (k + 1) / n
+      const m = 1 - t
+      return [
+        m * m * m * p0[0] + 3 * m * m * t * p1[0] + 3 * m * t * t * p2[0] + t * t * t * p3[0],
+        m * m * m * p0[1] + 3 * m * m * t * p1[1] + 3 * m * t * t * p2[1] + t * t * t * p3[1],
+      ]
+    })
+
+  // Real course from the video: start -> right hairpins -> middle loops -> wavy S-curves -> left '+' & loops -> teardrop turnaround
+  const out = [
+    [0.44, 0.11],
+    ...line(0.44, 0.11, 0.99, 0.11, 22),
+    ...arc(0.99, 0.18, 0.07, -PI / 2, 0, 14),
+    ...line(1.06, 0.18, 1.06, 0.86, 26),
+    ...arc(1.12, 0.86, 0.06, PI, 0, 20),
+    ...line(1.18, 0.86, 1.18, 0.15, 26),
+    ...arc(1.24, 0.15, 0.06, PI, 2 * PI, 20),
+    ...line(1.30, 0.15, 1.30, 0.53, 18),
+    ...arc(1.24, 0.53, 0.06, 0, PI / 2, 14),
+    ...line(1.24, 0.59, 0.56, 0.59, 26),
+    ...arc(0.56, 0.655, 0.065, -PI / 2, -1.5 * PI, 20),
+    ...line(0.56, 0.72, 0.58, 0.72, 4),
+    ...arc(0.58, 0.77, 0.05, -PI / 2, 0, 14),
+    ...line(0.63, 0.77, 0.63, 0.86, 8),
+    ...arc(0.695, 0.86, 0.065, PI, 0, 20),
+    ...line(0.76, 0.86, 0.76, 0.77, 8),
+    ...arc(0.81, 0.77, 0.05, PI, 1.5 * PI, 14),
+    ...line(0.81, 0.72, 0.84, 0.72, 4),
+    ...arc(0.84, 0.66, 0.06, PI / 2, 0, 14),
+    ...line(0.90, 0.66, 0.90, 0.27, 20),
+    ...arc(0.82, 0.27, 0.08, 0, -PI, 20),
+    ...arc(0.70, 0.27, 0.04, 0, PI / 2, 12),
+    ...line(0.70, 0.31, 0.655, 0.31, 5),
+    ...arc(0.655, 0.354, 0.044, -PI / 2, -1.5 * PI, 20),
+    ...line(0.655, 0.398, 0.668, 0.398, 3),
+    ...arc(0.668, 0.443, 0.045, -PI / 2, PI / 2, 20),
+    ...cubic([0.668, 0.488], [0.565, 0.488], [0.565, 0.525], [0.46, 0.525], 20),
+    ...line(0.46, 0.525, 0.17, 0.525, 16),
+    ...arc(0.17, 0.595, 0.07, -PI / 2, -1.5 * PI, 20),
+    ...arc(0.17, 0.715, 0.05, -PI / 2, 0, 14),
+    ...line(0.22, 0.715, 0.22, 0.86, 10),
+    ...arc(0.28, 0.86, 0.06, PI, 0, 20),
+    ...line(0.34, 0.86, 0.34, 0.38, 22),
+    ...arc(0.28, 0.38, 0.06, 0, -PI / 2, 14),
+    ...line(0.28, 0.32, 0.15, 0.32, 10),
+    ...arc(0.15, 0.235, 0.085, PI / 2, 1.5 * PI, 20),
+    ...line(0.15, 0.15, 0.23, 0.15, 8),
+  ]
+
+  const teardrop = [
+    ...cubic([0.23, 0.15], [0.275, 0.15], [0.285, 0.095], [0.325, 0.095], 16),
+    ...arc(0.325, 0.15, 0.055, -PI / 2, PI / 2, 20),
+    ...cubic([0.325, 0.205], [0.285, 0.205], [0.275, 0.15], [0.23, 0.15], 16),
+  ]
+
+  const drawPts = [...out, ...teardrop]
+  const back = out.slice(0, -1).reverse()
+  const lapPts = [...drawPts, ...back]
+
+  const cum = [0]
+  for (let i = 1; i < lapPts.length; i++) {
+    cum.push(cum[i - 1] + Math.hypot(lapPts[i][0] - lapPts[i - 1][0], lapPts[i][1] - lapPts[i - 1][1]))
+  }
+  const totalLen = cum[cum.length - 1]
+
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+  for (const [px, py] of drawPts) {
+    if (px < minX) minX = px
+    if (px > maxX) maxX = px
+    if (py < minY) minY = py
+    if (py > maxY) maxY = py
+  }
+
+  const sampleAt = (dist) => {
+    const s = clamp(dist, 0, totalLen)
+    let lo = 0
+    let hi = cum.length - 1
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >> 1
+      if (cum[mid] <= s) lo = mid
+      else hi = mid
+    }
+    const span = cum[hi] - cum[lo] || 1
+    const f = (s - cum[lo]) / span
+    const a = lapPts[lo]
+    const b = lapPts[hi]
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
+  }
+
+  return {
+    drawPts,
+    totalLen,
+    bounds: { minX, maxX, minY, maxY, w: maxX - minX, h: maxY - minY },
+    start: [0.44, 0.11],
+    sampleAt,
+  }
+}
+
+const LINE_TRACK = buildLineTrack()
+
 export function createRover(canvas, onReadout) {
-  let maze = false
-  let tLine = 0
+  let dist = 0
+  let pauseT = 0
   let err = 0
   let vErr = 0
-  let seg = 0
-  let segT = 0
-  let heading = 0
   let lastKey = ''
 
   const onClick = () => {
-    if (maze) {
-      seg = 0
-      segT = 0
-    } else {
-      err += (Math.random() < 0.5 ? -1 : 1) * 16
-    }
+    err += (Math.random() < 0.5 ? -1 : 1) * 12
   }
   canvas.addEventListener('click', onClick)
-
-  const trackAt = (t, w, h) => {
-    const cx = w * 0.5
-    const cy = h * 0.5
-    const rx = w * 0.37
-    const ry = h * 0.34
-    const x = cx + rx * Math.cos(t) + rx * 0.14 * Math.cos(t * 3)
-    const y = cy + ry * Math.sin(t) - ry * 0.08 * Math.sin(t * 2)
-    return [x, y]
-  }
 
   const stop = startLoop(canvas, (x, w, h, dt) => {
     x.clearRect(0, 0, w, h)
 
-    if (!maze) {
-      tLine = (tLine + dt * 0.72) % TAU
-      vErr += (-err * 28 - vErr * 6.5) * dt
-      err = clamp(err + vErr * dt, -22, 22)
+    const { drawPts, totalLen, bounds, start, sampleAt } = LINE_TRACK
+    const padX = Math.max(16, w * 0.055)
+    const padY = Math.max(14, h * 0.075)
+    const scale = Math.min((w - padX * 2) / bounds.w, (h - padY * 2) / bounds.h)
+    const ox = (w - bounds.w * scale) * 0.5 - bounds.minX * scale
+    const oy = (h - bounds.h * scale) * 0.5 - bounds.minY * scale
+    const toX = (u) => ox + u * scale
+    const toY = (v) => oy + v * scale
 
-      x.strokeStyle = '#102641'
-      x.lineWidth = 22
-      x.beginPath()
-      for (let i = 0; i <= 120; i++) {
-        const [tx, ty] = trackAt((i / 120) * TAU, w, h)
-        if (i === 0) x.moveTo(tx, ty)
-        else x.lineTo(tx, ty)
+    const speed = totalLen / 26
+    if (pauseT > 0) {
+      pauseT = Math.max(0, pauseT - dt)
+    } else {
+      dist += dt * speed
+      if (dist >= totalLen) {
+        dist = 0
+        pauseT = 0.45
       }
-      x.closePath()
-      x.stroke()
-
-      x.strokeStyle = 'rgba(177,225,255,.52)'
-      x.lineWidth = 2.5
-      x.stroke()
-
-      const [bx, by] = trackAt(tLine, w, h)
-      const [nx, ny] = trackAt(tLine + 0.02, w, h)
-      const tan = Math.atan2(ny - by, nx - bx)
-      const px = bx - Math.sin(tan) * err
-      const py = by + Math.cos(tan) * err
-      const steer = tan - err * 0.022
-      const irL = err > -5
-      const irR = err < 5
-
-      if (irL || irR) {
-        x.strokeStyle = 'rgba(103,204,255,.45)'
-        x.lineWidth = 1.6
-        x.beginPath()
-        x.moveTo(px, py)
-        x.lineTo(bx, by)
-        x.stroke()
-      }
-      drawRoverBody(x, px, py, steer, irL, irR)
-
-      const key = `L:${Number(irL)}${Number(irR)}`
-      if (key !== lastKey) {
-        lastKey = key
-        onReadout({ mode: 'line', irL, irR })
-      }
-      return
     }
 
-    const walls = MAZE_WALLS.map(([x1, y1, x2, y2]) => [x1 * w, y1 * h, x2 * w, y2 * h])
-    x.strokeStyle = 'rgba(177,225,255,.34)'
-    x.lineWidth = 3
+    vErr += (-err * 30 - vErr * 6.8) * dt
+    err = clamp(err + vErr * dt, -16, 16)
+
+    const roadW = clamp(scale * 0.056, 9, 15)
     x.beginPath()
-    for (const [x1, y1, x2, y2] of walls) {
-      x.moveTo(x1, y1)
-      x.lineTo(x2, y2)
-    }
+    drawPts.forEach(([u, v], idx) => {
+      if (idx === 0) x.moveTo(toX(u), toY(v))
+      else x.lineTo(toX(u), toY(v))
+    })
+    x.strokeStyle = '#102641'
+    x.lineWidth = roadW
     x.stroke()
 
-    const pts = MAZE_PATH.map(([px, py]) => [px * w, py * h])
-    const a = pts[seg]
-    const b = pts[(seg + 1) % pts.length]
-    const segLen = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-    segT += (dt * Math.min(w, h) * 0.34) / segLen
-    if (segT >= 1) {
-      segT -= 1
-      seg = (seg + 1) % pts.length
-    }
-    const p0 = pts[seg]
-    const p1 = pts[(seg + 1) % pts.length]
-    const rx = p0[0] + (p1[0] - p0[0]) * segT
-    const ry = p0[1] + (p1[1] - p0[1]) * segT
-    const targetAng = Math.atan2(p1[1] - p0[1], p1[0] - p0[0])
-    let diff = targetAng - heading
-    while (diff > Math.PI) diff -= TAU
-    while (diff < -Math.PI) diff += TAU
-    heading += diff * Math.min(1, dt * 10)
+    x.strokeStyle = 'rgba(177,225,255,.52)'
+    x.lineWidth = 2.1
+    x.stroke()
 
-    const rays = [-0.36, 0, 0.36]
-    let frontDist = 0
-    rays.forEach((off, idx) => {
-      const ang = heading + off
-      const dx = Math.cos(ang)
-      const dy = Math.sin(ang)
-      const d = Math.min(w * 0.55, rayHit(rx, ry, dx, dy, walls))
-      if (idx === 1) frontDist = d
-      const hx = rx + dx * d
-      const hy = ry + dy * d
-      x.strokeStyle = idx === 1 ? 'rgba(103,204,255,.82)' : 'rgba(103,204,255,.28)'
-      x.lineWidth = idx === 1 ? 2 : 1.2
-      x.beginPath()
-      x.moveTo(rx, ry)
-      x.lineTo(hx, hy)
-      x.stroke()
-      disc(x, hx, hy, idx === 1 ? 3.5 : 2.2, ACCENT)
-    })
+    const sx = toX(start[0])
+    const sy = toY(start[1])
+    const barH = clamp(scale * 0.032, 5, 8)
+    x.strokeStyle = ACCENT
+    x.lineWidth = 2.4
+    x.beginPath()
+    x.moveTo(sx, sy - barH)
+    x.lineTo(sx, sy + barH)
+    x.stroke()
+    x.fillStyle = 'rgba(130,231,255,.78)'
+    x.font = `600 ${clamp(scale * 0.042, 9, 11.5)}px ui-monospace, SFMono-Regular, Menlo, monospace`
+    x.textAlign = 'left'
+    x.textBaseline = 'top'
+    x.fillText('start', sx - 2, sy + barH + 3)
 
-    x.strokeStyle = 'rgba(103,204,255,.3)'
-    x.lineWidth = 1.2
-    for (const r of [24, 42]) {
-      if (r < frontDist) {
+    const trailLen = Math.min(dist, totalLen * 0.065)
+    if (trailLen > 0.02) {
+      const steps = 22
+      x.lineWidth = 3
+      for (let k = 0; k < steps; k++) {
+        const s0 = dist - trailLen * (1 - k / steps)
+        const s1 = dist - trailLen * (1 - (k + 1) / steps)
+        const [u0, v0] = sampleAt(s0)
+        const [u1, v1] = sampleAt(s1)
+        x.strokeStyle = `rgba(130,231,255,${((k + 1) / steps) * 0.55})`
         x.beginPath()
-        x.arc(rx, ry, r, heading - 0.38, heading + 0.38)
+        x.moveTo(toX(u0), toY(v0))
+        x.lineTo(toX(u1), toY(v1))
         x.stroke()
       }
     }
 
-    drawRoverBody(x, rx, ry, heading, true, true)
-    const cm = Math.max(6, Math.round((frontDist / Math.max(w, 1)) * 120))
-    const key = `M:${cm}`
+    const eps = 0.02
+    const [bu, bv] = sampleAt(dist)
+    const [pu, pv] = sampleAt(Math.max(0, dist - eps))
+    const [nu, nv] = sampleAt(Math.min(totalLen, dist + eps))
+    const bx = toX(bu)
+    const by = toY(bv)
+    let tan = Math.atan2(nv - pv, nu - pu)
+    if (pauseT > 0) {
+      const k = 1 - pauseT / 0.45
+      tan = Math.PI * (1 - k * k * (3 - 2 * k))
+    }
+
+    const [fu, fv] = sampleAt(Math.min(totalLen, dist + 0.06))
+    let curv = Math.atan2(fv - bv, fu - bu) - tan
+    while (curv > Math.PI) curv -= TAU
+    while (curv < -Math.PI) curv += TAU
+    const sensorBias = err + curv * 6.5
+
+    const px = bx - Math.sin(tan) * err
+    const py = by + Math.cos(tan) * err
+    const steer = tan - err * 0.024
+    const irL = sensorBias > -3.5
+    const irR = sensorBias < 3.5
+
+    if (Math.abs(err) > 1.2) {
+      x.strokeStyle = 'rgba(103,204,255,.48)'
+      x.lineWidth = 1.5
+      x.beginPath()
+      x.moveTo(px, py)
+      x.lineTo(bx, by)
+      x.stroke()
+    }
+    const roverScale = clamp(scale / 310, 0.56, 0.78)
+    drawRoverBody(x, px, py, steer, irL, irR, roverScale)
+
+    const key = `L:${Number(irL)}${Number(irR)}`
     if (key !== lastKey) {
       lastKey = key
-      onReadout({ mode: 'maze', cm })
+      onReadout({ irL, irR })
     }
   })
 
   return {
-    setMaze: (value) => {
-      maze = value
-      lastKey = ''
-    },
     destroy: () => {
       canvas.removeEventListener('click', onClick)
       stop()
