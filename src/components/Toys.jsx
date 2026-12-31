@@ -48,11 +48,48 @@ export function SwarmToy({ t }) {
   )
 }
 
+function usePlayInView(ref, enabled, threshold = 0.25) {
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !enabled) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) el.play().catch(() => {})
+        else el.pause()
+      },
+      { threshold },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [ref, enabled, threshold])
+}
+
+export function AutoVideo({ src, label }) {
+  const ref = useRef(null)
+  const still = reducedMotion()
+  usePlayInView(ref, !still, 0.25)
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      aria-label={label}
+      controls={still}
+      loop
+      muted
+      playsInline
+      preload="metadata"
+    />
+  )
+}
+
 export function RoverToy({ t, photo }) {
   const canvas = useRef(null)
   const toy = useRef(null)
   const inlineVid = useRef(null)
   const modalVid = useRef(null)
+  const closeBtn = useRef(null)
+  const lastFocus = useRef(null)
   const [expanded, setExpanded] = useState(false)
   const [readout, setReadout] = useState({ irL: true, irR: true })
   const still = reducedMotion()
@@ -64,36 +101,48 @@ export function RoverToy({ t, photo }) {
     return () => toy.current.destroy()
   }, [])
 
-  useEffect(() => {
-    const el = inlineVid.current
-    if (!el || still || expanded) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) el.play().catch(() => {})
-        else el.pause()
-      },
-      { threshold: 0.25 },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [expanded, still])
+  usePlayInView(inlineVid, !still && !expanded, 0.25)
 
   useEffect(() => {
     if (!expanded) return
+    lastFocus.current = document.activeElement
     const prev = inlineVid.current
     const full = modalVid.current
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     if (prev) prev.pause()
     if (full) {
       if (prev && Number.isFinite(prev.currentTime)) full.currentTime = prev.currentTime
-      full.play().catch(() => {})
+      full.play().catch(() => {
+        full.muted = true
+        full.play().catch(() => {})
+      })
     }
+    const raf = requestAnimationFrame(() => closeBtn.current?.focus())
     const onKey = (e) => {
-      if (e.key === 'Escape') setExpanded(false)
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setExpanded(false)
+      } else if (e.key === 'Tab' && closeBtn.current && full) {
+        if (document.activeElement === closeBtn.current && e.shiftKey) {
+          e.preventDefault()
+          full.focus()
+        } else if (document.activeElement === full && !e.shiftKey) {
+          e.preventDefault()
+          closeBtn.current.focus()
+        }
+      }
     }
     addEventListener('keydown', onKey)
     return () => {
+      cancelAnimationFrame(raf)
       removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
       if (prev && full && Number.isFinite(full.currentTime)) prev.currentTime = full.currentTime
+      if (lastFocus.current instanceof HTMLElement) {
+        lastFocus.current.focus()
+        lastFocus.current = null
+      }
     }
   }, [expanded])
 
@@ -143,6 +192,7 @@ export function RoverToy({ t, photo }) {
         >
           <div className="vid-lightbox-box">
             <button
+              ref={closeBtn}
               type="button"
               className="vid-lightbox-close"
               onClick={() => setExpanded(false)}
@@ -171,19 +221,7 @@ export function JournalStage({ t, repoUrl }) {
   const video = useRef(null)
   const [muted, setMuted] = useState(true)
 
-  useEffect(() => {
-    const el = video.current
-    if (!el || reducedMotion()) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) el.play().catch(() => {})
-        else el.pause()
-      },
-      { threshold: 0.35 },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+  usePlayInView(video, !reducedMotion(), 0.35)
 
   const toggleSound = () => {
     const el = video.current
@@ -216,7 +254,7 @@ export function JournalStage({ t, repoUrl }) {
         />
       </div>
       <div className="stage-copy">
-        <p className="tag">{t.tag}</p>
+        {t.tag && <p className="tag">{t.tag}</p>}
         <h2>{t.title}</h2>
         <p>{t.body}</p>
         <p className="links">

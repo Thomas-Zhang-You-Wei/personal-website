@@ -85,7 +85,8 @@ section p { text-wrap: pretty; }
 h1 span { color: var(--accent); }
 h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.045em; }
 .name { font-size: clamp(24px, 3vw, 44px); font-weight: 300; line-height: 1.3; letter-spacing: .12em; margin-top: 18px; }
-.hero-links { margin-top: 26px; }
+.role { color: var(--soft); font-size: clamp(14.5px, 1.3vw, 18px); line-height: 1.5; margin-top: 10px; max-width: 44ch; }
+.hero-links { margin-top: 24px; }
 .hero-links a, .hero-links button { display: inline-flex; align-items: center; gap: 8px; }
 
 .hero-orbit {
@@ -203,25 +204,60 @@ h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.0
 }
 .stage-copy .links { margin-top: 22px; }
 #clinostat .links, #award .links, #bioreactor .links { margin-top: 16px; }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; margin-bottom: 10px; }
-.legend b { color: var(--paper); margin-right: auto; }
-.chart i { display: inline-block; width: 14px; height: 3px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
-.plot { position: relative; }
-.plot svg { display: block; touch-action: pan-y; cursor: crosshair; }
-.plot text { fill: var(--soft); font: 12px var(--text); font-variant-numeric: tabular-nums; }
-.plot line { stroke: #274266; }
-.plot .cross { stroke: var(--soft); }
-.plot path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
-.plot circle { stroke: var(--panel); stroke-width: 2; }
-.tip { position: absolute; top: 24px; display: grid; padding: 8px 12px; border-radius: 10px; background: #142b49; font-size: 13px; line-height: 1.6; color: var(--soft); pointer-events: none; }
-.tip b { color: var(--paper); font-variant-numeric: tabular-nums; }
-.chart details { margin-top: 8px; font-size: 14px; }
-.chart summary { cursor: pointer; padding: 6px 0; }
-.chart table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.chart th, .chart td { text-align: left; padding: 3px 0; border-bottom: 1px solid #274266; }
+.od-monitor {
+  margin-top: 14px; padding: 13px 15px 11px;
+  border: 1px solid rgba(130, 231, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(240, 248, 255, .05);
+}
+.od-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 6px 12px; margin-bottom: 6px;
+}
+.od-title { font: 600 13px/1.3 var(--text); color: var(--paper); letter-spacing: .01em; }
+.od-channels { display: flex; align-items: center; gap: 14px; font-variant-numeric: tabular-nums; }
+.od-chan { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--soft); }
+.od-chan i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.od-chan b { color: var(--paper); font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; min-width: 30px; text-align: right; }
+.od-plot { position: relative; }
+.od-plot svg { display: block; width: 100%; touch-action: pan-y; cursor: crosshair; overflow: visible; }
+.od-plot text { fill: rgba(188, 208, 231, .72); font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.od-plot .od-axis-unit { fill: rgba(188, 208, 231, .5); font-size: 10px; }
+.od-plot .od-grid { stroke: rgba(188, 208, 231, .12); stroke-dasharray: 3 4; }
+.od-plot .od-baseline { stroke: rgba(188, 208, 231, .22); }
+.od-plot .od-cross { stroke: rgba(240, 248, 255, .36); stroke-dasharray: 2 3; }
+.od-plot .od-area { pointer-events: none; }
+.od-plot .od-line { fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.od-plot .od-dot { stroke: var(--panel); stroke-width: 1.8; }
+.od-plot .od-pulse { opacity: .28; transform-box: fill-box; transform-origin: center; animation: odPulse 2.2s ease-out infinite; }
+.od-plot .od-pulse.fast { animation-duration: 1.1s; }
+@keyframes odPulse {
+  0% { transform: scale(.85); opacity: .45; }
+  75%, 100% { transform: scale(2.1); opacity: 0; }
+}
+.od-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 6px; padding-top: 8px;
+  border-top: 1px solid rgba(188, 208, 231, .1);
+}
+.od-status { display: inline-flex; align-items: center; gap: 7px; font: 500 12.5px/1.2 var(--text); color: var(--paper); letter-spacing: .01em; }
+.od-elapsed { color: var(--soft); font: 400 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.od-live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #2dd4bf; flex: none;
+  box-shadow: 0 0 0 0 rgba(45, 212, 191, .65);
+  animation: liveBlink 2.2s ease-out infinite;
+}
+@keyframes liveBlink {
+  0% { box-shadow: 0 0 0 0 rgba(45, 212, 191, .65); }
+  70%, 100% { box-shadow: 0 0 0 7px rgba(45, 212, 191, 0); }
+}
+.od-replay {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 28px; padding: 4px 10px; border-radius: 99px;
+  border: 1px solid rgba(188, 208, 231, .2);
+  color: var(--soft); font: 500 11.5px/1 var(--text);
+}
+.od-replay:hover { background: rgba(130, 231, 255, .14); border-color: rgba(130, 231, 255, .5); color: var(--paper); }
 .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
-.spread { justify-content: space-between; }
-.spread figcaption { flex: 1 1 180px; }
 .segment { display: flex; background: #142b49; border-radius: 99px; }
 .segment button { border-color: transparent; }
 .segment button:hover { background: none; color: var(--paper); }
@@ -245,7 +281,6 @@ h1 { font: 700 clamp(46px, 8.6vw, 132px)/.95 var(--display); letter-spacing: -.0
   background: rgba(3, 9, 20, .76); color: var(--paper); font-size: 12px; line-height: 1.4;
   backdrop-filter: blur(4px);
 }
-#bioreactor .shot.tall figcaption { color: #ff8a70; }
 .portrait { width: 104px; height: 104px; object-fit: cover; object-position: 50% 12%; border-radius: 50%; flex: none; }
 .head { display: flex; align-items: center; gap: 20px; margin-bottom: 22px; }
 .head h2 { margin: 0; }
@@ -346,7 +381,8 @@ dd { color: var(--soft); font-size: 15px; line-height: 1.6; }
   #award .first { margin-bottom: 10px; }
   .bento { grid-template-rows: 148px 128px; margin-top: 12px; }
   .bento.award-bento { grid-template-rows: 152px 142px; }
-  .bento.vid-bento { grid-template-rows: 146px 146px; }
+  .bento.vid-bento { grid-template-rows: 132px 132px; }
+  .od-monitor { margin-top: 10px; padding: 10px 13px 9px; }
   .duo { height: 270px; margin-top: 14px; }
   .duo.vids { height: 295px; }
   #about .about-main { font-size: 16px; }

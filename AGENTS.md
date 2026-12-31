@@ -5,7 +5,7 @@ Architecture and editing conventions for maintainers and AI assistants working o
 ## Design Decisions
 
 - **Purpose**: Bilingual (EN / 繁體中文) personal portfolio and resume site. Static frontend only — no backend, login, or guestbook.
-- **Visual Direction**: Dark background (`#0c0a0b`), large native WebGL particle cloud, astaxanthin red (`#ff5a3c`) accent.
+- **Visual Direction**: Deep navy background (`#030914`), large native WebGL particle cloud, ice cyan (`#82e7ff`) accent.
 - **Section Order**: Hero → UAV Swarm (`uav`) → RunSpace Award (`award`) → Bioreactor (`bioreactor`) → Clinostat (`clinostat`) → Multi-Agent Collaboration (`journal`) → Autonomous Arduino Rover (`rover`) → Off the Clock (`life`) → Contact (`about`).
   - UAV swarm communication is the primary ongoing research and stays first; the undergraduate mechatronics rover sits toward the end.
 - **Public Repository Discipline**: Pushing to this repository publishes publicly. Never commit private company experimental data, unpublished research metrics, or partner names without explicit approval.

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 
-export function CommandPalette({ open, onClose, query, setQuery, sel, setSel, actions, t }) {
+export function CommandPalette({ open, onClose, query, setQuery, sel, setSel, actions, t, searchIcon }) {
   const inputRef = useRef(null)
+  const escRef = useRef(null)
   const listRef = useRef(null)
   const lastFocusRef = useRef(null)
 
@@ -35,6 +36,10 @@ export function CommandPalette({ open, onClose, query, setQuery, sel, setSel, ac
       if (e.key === 'Escape') {
         e.preventDefault()
         onClose()
+      } else if (e.key === 'Tab') {
+        e.preventDefault()
+        const target = document.activeElement === inputRef.current ? escRef.current : inputRef.current
+        target?.focus()
       } else if (e.key === 'ArrowDown' && filtered.length) {
         e.preventDefault()
         setSel((active + 1) % filtered.length)
@@ -62,10 +67,7 @@ export function CommandPalette({ open, onClose, query, setQuery, sel, setSel, ac
     >
       <div className="cmd-box">
         <div className="cmd-head">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7" />
-            <path d="m20 20-3.5-3.5" />
-          </svg>
+          {searchIcon}
           <input
             ref={inputRef}
             className="cmd-input"
@@ -79,7 +81,7 @@ export function CommandPalette({ open, onClose, query, setQuery, sel, setSel, ac
             aria-activedescendant={open && filtered[active] ? `cmd-opt-${active}` : undefined}
             onChange={(e) => { setQuery(e.target.value); setSel(0) }}
           />
-          <button type="button" className="cmd-esc" tabIndex={open ? 0 : -1} onClick={onClose} aria-label={t.close}>
+          <button ref={escRef} type="button" className="cmd-esc" tabIndex={open ? 0 : -1} onClick={onClose} aria-label={t.close}>
             ESC
           </button>
         </div>

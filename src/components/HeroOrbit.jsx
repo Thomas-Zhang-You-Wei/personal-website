@@ -42,6 +42,7 @@ export function HeroOrbit({ t }) {
     let raf = 0
     let last = performance.now()
     let active = true
+    let wasHidden = false
 
     const layout = () => {
       const w = innerWidth
@@ -80,9 +81,11 @@ export function HeroOrbit({ t }) {
 
     const syncScroll = () => {
       const p = Math.min(1, Math.max(0, scrollY / (innerHeight * 0.48)))
+      const visible = p < 0.98
+      if (!visible && wasHidden) return
+      wasHidden = !visible
       const fade = (1 - p) ** 1.45
       const zoom = 1 + p * 0.42
-      const visible = p < 0.98
       wrap.style.opacity = visible ? fade.toFixed(3) : '0'
       wrap.style.visibility = visible ? 'visible' : 'hidden'
       wrap.dataset.interactive = p < 0.35 ? '1' : '0'
@@ -150,7 +153,7 @@ export function HeroOrbit({ t }) {
             className="orbit-node"
             href={`#${card.id}`}
             style={{ '--tilt': card.tilt }}
-            aria-label={`${card.label} — ${t[card.id].names}`}
+            aria-label={`${card.label}: ${t[card.id].names}`}
             title={t[card.id].names}
             onPointerEnter={pause}
             onPointerLeave={resume}

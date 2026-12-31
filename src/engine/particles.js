@@ -164,9 +164,9 @@ export function startParticles(canvas, sections, onSection) {
     }
   }
 
-  const draw = (now) => {
-    raf = requestAnimationFrame(draw)
-    const raw = (now - last) / 1000
+  const render = (now) => {
+    raf = still ? 0 : requestAnimationFrame(render)
+    const raw = last ? (now - last) / 1000 : 0
     const dt = Math.max(0, Math.min(0.05, raw))
     last = now
     const target = progress()
@@ -174,10 +174,12 @@ export function startParticles(canvas, sections, onSection) {
       current = Math.round(target)
       onSection(current)
     }
-    if (Math.abs(target - CLINOSTAT) < 1) stepClino(dt)
+    if (!still && Math.abs(target - CLINOSTAT) < 1) stepClino(dt)
     if (!scene) return
-    watchSpeed(raw)
-    if (!still) time += dt
+    if (!still) {
+      watchSpeed(raw)
+      time += dt
+    }
 
     position = position === null || still ? target : position + (target - position) * (1 - Math.exp(-dt * 6))
     const i = Math.min(SHAPES.length - 2, Math.floor(position))
@@ -211,31 +213,38 @@ export function startParticles(canvas, sections, onSection) {
     gl.drawArrays(gl.POINTS, 0, Math.floor(count * quality))
   }
 
+  const scheduleStill = () => {
+    if (still && !raf) raf = requestAnimationFrame(render)
+  }
+
   const onMove = (event) => {
-    if (event.pointerType !== 'mouse') return
+    if (still || event.pointerType !== 'mouse') return
     pointer.on = true
     pointer.x = (event.clientX / width) * 2 - 1
     pointer.y = 1 - (event.clientY / height) * 2
   }
   const onLeave = () => { pointer.on = false }
   const onLost = (event) => { event.preventDefault(); scene = null }
-  const onRestored = () => { scene = build(gl, count); gl.viewport(0, 0, canvas.width, canvas.height) }
+  const onRestored = () => { scene = build(gl, count); gl.viewport(0, 0, canvas.width, canvas.height); scheduleStill() }
+  const onResize = () => { measure(); scheduleStill() }
 
   measure()
-  const resize = new ResizeObserver(measure)
+  const resize = new ResizeObserver(onResize)
   resize.observe(document.documentElement)
   sections.forEach((s) => resize.observe(s))
-  addEventListener('resize', measure)
+  addEventListener('resize', onResize)
+  if (still) addEventListener('scroll', scheduleStill, { passive: true })
   addEventListener('pointermove', onMove)
   document.documentElement.addEventListener('pointerleave', onLeave)
   canvas.addEventListener('webglcontextlost', onLost)
   canvas.addEventListener('webglcontextrestored', onRestored)
-  raf = requestAnimationFrame(draw)
+  raf = requestAnimationFrame(render)
 
   return () => {
     cancelAnimationFrame(raf)
     resize.disconnect()
-    removeEventListener('resize', measure)
+    removeEventListener('resize', onResize)
+    if (still) removeEventListener('scroll', scheduleStill)
     removeEventListener('pointermove', onMove)
     document.documentElement.removeEventListener('pointerleave', onLeave)
     canvas.removeEventListener('webglcontextlost', onLost)

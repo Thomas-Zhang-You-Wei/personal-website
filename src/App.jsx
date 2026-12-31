@@ -15,7 +15,7 @@ import { reducedMotion } from './engine/loop.js'
 import { CommandPalette } from './components/CommandPalette.jsx'
 import { GrowthChart } from './components/GrowthChart.jsx'
 import { HeroOrbit } from './components/HeroOrbit.jsx'
-import { JournalStage, RoverToy, SwarmToy } from './components/Toys.jsx'
+import { AutoVideo, JournalStage, RoverToy, SwarmToy } from './components/Toys.jsx'
 
 const SECTIONS = ['hero', 'uav', 'award', 'bioreactor', 'clinostat', 'journal', 'rover', 'life', 'about']
 const MAGNET = '.cta, .links a, .links button'
@@ -56,7 +56,7 @@ function Project({ id, t, children }) {
   return (
     <section id={id}>
       <div>
-        <p className="tag">{t.tag}</p>
+        {t.tag && <p className="tag">{t.tag}</p>}
         <h2>{t.title}</h2>
         {t.body && <p>{t.body}</p>}
         {children}
@@ -228,8 +228,6 @@ export default function App() {
     ]
   }, [copyEmail, email, t])
 
-  const still = reducedMotion()
-
   return (
     <>
       <canvas ref={canvas} className="field" aria-hidden="true" />
@@ -272,6 +270,7 @@ export default function App() {
           <div>
             <h1>Thomas<br /><span>Chang</span></h1>
             <p className="name" lang="zh-Hant">{t.hero.name}</p>
+            <p className="role">{t.hero.role}</p>
             <p className="links hero-links">
               <a href={LINKS.github} target="_blank" rel="noreferrer">{ICONS.github}GitHub</a>
               <a href={LINKS.linkedin} target="_blank" rel="noreferrer">{ICONS.linkedin}LinkedIn</a>
@@ -315,11 +314,7 @@ export default function App() {
         <Project id="bioreactor" t={t.bioreactor}>
           <div className="bento vid-bento">
             <figure className="shot tall">
-              <video
-                src={`${import.meta.env.BASE_URL}pioreactor.mp4`}
-                aria-label={t.bioreactor.video}
-                autoPlay={!still} controls={still} loop muted playsInline
-              />
+              <AutoVideo src={`${import.meta.env.BASE_URL}pioreactor.mp4`} label={t.bioreactor.video} />
               <figcaption>{t.bioreactor.videoLabel}</figcaption>
             </figure>
             <figure className="shot lab">
@@ -330,25 +325,17 @@ export default function App() {
               <figcaption>{t.bioreactor.hwLabel}</figcaption>
             </figure>
           </div>
-          <GrowthChart t={t.bioreactor} fallback={null} />
+          <GrowthChart t={t.bioreactor} />
           <p className="links"><a href={LINKS.pioreactor} target="_blank" rel="noreferrer">{t.bioreactor.link}</a></p>
         </Project>
         <Project id="clinostat" t={t.clinostat}>
           <div className="duo vids">
             <figure className="shot">
-              <video
-                src={`${import.meta.env.BASE_URL}clinostat-build.mp4`}
-                aria-label={t.clinostat.videos[0]}
-                autoPlay={!still} controls={still} loop muted playsInline
-              />
+              <AutoVideo src={`${import.meta.env.BASE_URL}clinostat-build.mp4`} label={t.clinostat.videos[0]} />
               <figcaption>{t.clinostat.clips[0]}</figcaption>
             </figure>
             <figure className="shot">
-              <video
-                src={`${import.meta.env.BASE_URL}clinostat.mp4`}
-                aria-label={t.clinostat.videos[1]}
-                autoPlay={!still} controls={still} loop muted playsInline
-              />
+              <AutoVideo src={`${import.meta.env.BASE_URL}clinostat.mp4`} label={t.clinostat.videos[1]} />
               <figcaption>{t.clinostat.clips[1]}</figcaption>
             </figure>
           </div>
@@ -361,16 +348,10 @@ export default function App() {
         <Project id="life" t={t.life}>
           <div className="bento vid-bento">
             <figure className="shot tall">
-              <video
-                src={`${import.meta.env.BASE_URL}gym.mp4`}
-                aria-label={t.life.gymVideo}
-                autoPlay={!still} controls={still} loop muted playsInline
-              />
-              <figcaption>{t.life.labels[0]}</figcaption>
+              <AutoVideo src={`${import.meta.env.BASE_URL}gym.mp4`} label={t.life.gymVideo} />
             </figure>
             <figure className="shot">
               <img src={pastaShrimpPhoto} alt={t.life.shrimpPhoto} width="800" height="769" loading="lazy" />
-              <figcaption>{t.life.labels[1]}</figcaption>
             </figure>
             <figure className="shot">
               <img src={pastaBaconPhoto} alt={t.life.baconPhoto} width="800" height="778" loading="lazy" />
@@ -414,6 +395,7 @@ export default function App() {
         setSel={setCmdSel}
         actions={actions}
         t={t.cmd}
+        searchIcon={ICONS.search}
       />
 
       <div className={`toast${toast.open ? ' show' : ''}`} role="status" aria-live="polite">
