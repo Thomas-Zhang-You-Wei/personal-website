@@ -3,7 +3,7 @@ import { reducedMotion } from '../engine/loop.js'
 
 const SERIES = [
   {
-    id: 'pio01',
+    id: 'pio01thomas',
     color: '#82e7ff',
     points: [
       [0.00, 1.030], [0.06, 1.036], [0.14, 1.036], [0.20, 1.041], [0.26, 1.035], [0.31, 1.012],
@@ -16,7 +16,7 @@ const SERIES = [
     ],
   },
   {
-    id: 'pio02',
+    id: 'pio02thomas',
     color: '#2dd4bf',
     points: [
       [0.04, 0.974], [0.09, 0.960], [0.14, 0.928], [0.24, 0.928], [0.29, 0.845], [0.34, 0.745],
